@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-at25040b authors
 /**
  * @file fuzz_at25040b.cpp
  * @brief Fuzz target: the driver over a chip model and a bus that the fuzzer controls.

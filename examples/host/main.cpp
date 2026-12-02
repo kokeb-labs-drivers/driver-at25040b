@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-at25040b authors
 /**
  * @file main.cpp
  * @brief The AT25040B driver on your PC: check a simulated chip, write a record across a page

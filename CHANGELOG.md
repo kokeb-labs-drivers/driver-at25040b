@@ -6,6 +6,11 @@ version bump (a minor bump before 1.0).
 
 ## [Unreleased]
 
+### Added
+
+- Declares its hardware level in `driver.yml` (`hardware.level: H0`, host model only) and in the README badge; nothing
+  in this driver is verified on a chip.
+
 ### Changed
 
 - The repository moved to kokeb-labs-drivers; URLs follow.
@@ -19,6 +24,10 @@ version bump (a minor bump before 1.0).
 - The `misra-review`, `cpp20-profile` and `new-driver-from-template` skills and `docs/repo-setup.md` follow the
   template: reading the MISRA report, the known tool misfires, enumeration ranges without a sentinel, and the
   settings tool.
+- Takes driver-template #45: `tools/preflight.sh --container` also runs the ESP32 example builds and the MISRA scan, and
+  the host tests accept the GCC 10 floor.
+- Builds and passes its tests with the declared compiler floor, GCC 10 and Clang 13 (`language.compilers`), as the
+  weekly floor job checks.
 
 ## [0.1.0] - 2026-11-09
 

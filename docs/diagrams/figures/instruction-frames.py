@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The driver-at25040b authors
+
 """The six instructions as the driver sends them: one transfer each, byte by byte, with A8 in the opcode.
 
 Reads: Each row is one transfer, CS low from the first byte to the last, drawn left to right in the order the bytes

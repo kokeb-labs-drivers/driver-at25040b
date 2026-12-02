@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-at25040b authors
 /**
  * @file port_without_delay.cpp
  * @brief Must NOT compile: the status polls and write cycles need the port's DelayUs().

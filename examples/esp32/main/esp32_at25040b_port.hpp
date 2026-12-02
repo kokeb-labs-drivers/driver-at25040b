@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-at25040b authors
 /**
  * @file esp32_at25040b_port.hpp
  * @brief ESP-IDF port for the AT25040B driver: spi_master for the bus, a GPIO for WP, esp_rom

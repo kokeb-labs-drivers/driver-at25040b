@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The driver-at25040b authors
+
 """EnsureInitialized(): the identity check, strongest test first, and what each bus fault looks like to it.
 
 Reads: The left column is the start-up as the driver runs it, top to bottom; a pill names the error a step returns,

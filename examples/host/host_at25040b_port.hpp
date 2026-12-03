@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-at25040b authors
 /**
  * @file host_at25040b_port.hpp
  * @brief The host port: the driver's bus hooks over a simulated AT25040B, so the example runs on

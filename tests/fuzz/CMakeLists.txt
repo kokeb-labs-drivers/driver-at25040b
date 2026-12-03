@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The driver-at25040b authors
 # =============================================================================
 # Fuzz targets (docs/testing.md, "Fuzz tests")
 # =============================================================================

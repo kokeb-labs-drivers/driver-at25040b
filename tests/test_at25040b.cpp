@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-at25040b authors
 /**
  * @file test_at25040b.cpp
  * @brief Behaviour of every public call against the protocol model: lifecycle, identity check,

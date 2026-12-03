@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-at25040b authors
 /**
  * @file at25040b_basic_example.cpp
  * @brief Check the AT25040B from the menuconfig values, read the first bytes, write a boot counter

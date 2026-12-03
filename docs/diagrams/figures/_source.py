@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The driver-at25040b authors
+
 """Shared helpers for the AT25040B figures: read constants, function bodies and tests from the repository.
 
 Every helper raises when the code no longer looks the way a figure expects, so a figure fails to build instead of

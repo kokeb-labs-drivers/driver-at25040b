@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-at25040b authors
 /**
  * @file test_errors.cpp
  * @brief Each chip-specific error is produced by a real call of the driver, and the base errors the

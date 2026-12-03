@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-at25040b authors
 /**
  * @file test_bus_faults.cpp
  * @brief Every public operation reports a failed bus transfer as Error::Bus and a failed WP pin

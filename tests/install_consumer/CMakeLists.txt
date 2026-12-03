@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The driver-at25040b authors
 # A project outside the source tree that uses only the installed package:
 # find_package(at25040b) and at25040b::at25040b. Run by tests/check_install.cmake.
 cmake_minimum_required(VERSION 3.16)

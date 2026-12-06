@@ -93,10 +93,22 @@ Result<void> AT25040B<Port>::expectAfter(uint8_t opcode, uint8_t expected) noexc
   if (!status) {
     return Result<void>::Failure(status.error);
   }
-  if (status.value != expected) {
-    return Result<void>::Failure(detail::ToggleError(status.value, expected));
+  if (status.value == expected) {
+    return Result<void>::Success();
   }
-  return Result<void>::Success();
+  // The status was idle until now, so 0xFF twice in a row is no write cycle: MISO floats, the
+  // module is gone. One 0xFF alone is a corrupted read (BusNoise). Two reads suffice only
+  // because the start waited for an idle status first: the busy byte is also 0xFF.
+  if (status.value == reg::kStatusBusyByte) {
+    const auto again = readStatusByte();
+    if (!again) {
+      return Result<void>::Failure(again.error);
+    }
+    if (again.value == reg::kStatusBusyByte) {
+      return Result<void>::Failure(Error::NoDevice);
+    }
+  }
+  return Result<void>::Failure(detail::ToggleError(status.value, expected));
 }
 
 template <SpiPort Port>

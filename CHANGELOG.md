@@ -13,6 +13,9 @@ version bump (a minor bump before 1.0).
 
 ### Changed
 
+- A MISO line that floats high during the start-up write enable check is `NoDevice`: when the status after WREN or WRDI
+  reads 0xFF twice in a row, `EnsureInitialized()` returns `NoDevice` instead of `BusNoise` (one 0xFF alone stays
+  `BusNoise`). A 0x00 that WREN does not change stays `DeviceIdMismatch`: the chip cannot tell it from WP held low.
 - The repository moved to kokeb-labs-drivers; URLs follow.
 - The Hardware page draws the chip from the new `docs/hardware.yml`: the SOIC-8 pinout with each pin's port hook,
   the block diagram of Figure 3-1, the SPI wiring of Figure 5-1 with WP on a GPIO, and the pin and parts tables,

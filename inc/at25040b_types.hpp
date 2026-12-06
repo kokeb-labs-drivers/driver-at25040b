@@ -52,8 +52,9 @@ enum class [[nodiscard]] Error : uint8_t {
   Unsupported = 9,      ///< Not returned by this driver.
   // Chip-specific values start at 16; each one is returned by some call (tests/test_errors.cpp).
   NoDevice = 16,       ///< At start-up, the status read 0xFF for longer than
-                       ///< `Config::write_timeout_us`: nothing drives MISO (pulled or floating
-                       ///< high), so no chip answers.
+                       ///< `Config::write_timeout_us`, or twice in a row after the write enable
+                       ///< check's WREN or WRDI: nothing drives MISO (pulled or floating high),
+                       ///< so no chip answers.
   BusNoise = 17,       ///< A reply no working chip gives: two reads of the same thing differed, or
                        ///< after the start a status byte was neither idle nor busy.
   WriteProtected = 18, ///< WREN did not set the write enable latch: the WP pin is low (tied low,

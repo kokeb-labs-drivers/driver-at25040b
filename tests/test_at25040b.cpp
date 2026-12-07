@@ -286,6 +286,24 @@ TEST_CASE("MISO stuck low (an idle-looking 0x00) fails the write enable toggle")
   CHECK(!port.state.chip.wp_high); // parked again
 }
 
+TEST_CASE("MISO floating high from the WREN on, after two idle reads, is NoDevice") {
+  WpPort port;
+  port.state.lose_from = 2; // RDSR, RDSR read the idle chip; WREN and what follows float
+  Eeprom<WpPort> e(port);
+  CHECK_EQ(e.EnsureInitialized().error, Error::NoDevice);
+  CHECK_EQ(port.state.transfers, 6); // RDSR, RDSR, WREN, RDSR, RDSR, WRDI: the index assumed above
+  CHECK_EQ(port.state.CountOpcode(reg::kWren), 1);
+  CHECK(!port.state.chip.wp_high); // parked again
+}
+
+TEST_CASE("One 0xFF after WREN is a corrupted read: BusNoise, not NoDevice") {
+  WpPort port;
+  port.state.replace_transfer = 3; // the status read after WREN
+  port.state.replace_byte = 0xFF;
+  Eeprom<WpPort> e(port);
+  CHECK_EQ(e.EnsureInitialized().error, Error::BusNoise);
+}
+
 TEST_CASE("MISO stuck low passes the fallback check: the documented gap of check_write_enable") {
   MinimalPort port;
   port.state.chip.miso = Miso::StuckLow;

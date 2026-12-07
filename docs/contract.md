@@ -70,7 +70,9 @@ strongest test first:
    the latch cleared first if it was already set, then WREN must make WEN read 1 and WRDI must make it read 0, and WP
    is parked again. Nothing is programmed. A MISO stuck low reads 0x00, which passes step 1 like an idle chip, but it
    can never show WEN = 1: WEN is set only by a WREN the chip received with WP high (section 6, "Write Enable";
-   Table 6-2), so it proves that a chip, not a line, answers.
+   Table 6-2), so it proves that a chip, not a line, answers. After WREN or WRDI the status reads 0xFF twice in a
+   row only if MISO floats (no write cycle runs at start-up): `NoDevice`; one 0xFF alone is `BusNoise`. A 0x00 that
+   WREN does not change cannot be told from WP held low, so it stays `DeviceIdMismatch`.
 3. **Without step 2**, for a board whose WP pin is tied low (the chip then never sets WEN), the first
    `kIdentityReadBytes` (8) are read twice and must match (`BusNoise` otherwise). This is weaker: a dead bus with
    MISO stuck low passes it.
@@ -135,7 +137,7 @@ them, plus six chip-specific values.
 | `Busy` | 7 | Never returned: every call waits for a running write cycle instead |
 | `DeviceFault` | 8 | Never returned: the chip reports no faults |
 | `Unsupported` | 9 | Never returned: the driver has no optional feature |
-| `NoDevice` | 16 | At start-up, the status read 0xFF for the whole timeout: nothing drives MISO |
+| `NoDevice` | 16 | At start-up, the status read 0xFF for the whole timeout, or twice in a row after WREN or WRDI: nothing drives MISO |
 | `BusNoise` | 17 | Two reads of the same thing differed, or after the start a status byte was neither idle nor busy |
 | `WriteProtected` | 18 | WREN did not set WEN: WP is low, or the WREN frame was lost; nothing was written |
 | `BlockProtected` | 19 | The range lies in the block-protected part; only the status was read |

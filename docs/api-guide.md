@@ -150,7 +150,7 @@ what it cannot know:
 
 | Signal | Meaning | What to do |
 | --- | --- | --- |
-| `Error::NoDevice` | At start-up the status read 0xFF throughout: nothing drives MISO | Module plugged in? CS, VCC, SO wiring; HOLD tied high |
+| `Error::NoDevice` | At start-up the status read 0xFF throughout (or twice in a row after WREN): nothing drives MISO | Module plugged in? CS, VCC, SO wiring; HOLD tied high |
 | `Error::DeviceIdMismatch` | At start-up the bus answered, but not like an AT25xxxB | 0x05: SI shorted to SO. 0x00: MISO stuck low, or WP not reaching pin 3 |
 | `Error::BusNoise` | Two reads disagreed, or a status byte no chip sends | Another device drives MISO; lower the clock; shorten the wires |
 | `Error::Timeout` | After the start, the status stayed 0xFF longer than the timeout | Module unplugged since the start, or a failing part: probe again |

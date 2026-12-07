@@ -29,9 +29,11 @@ namespace at25040b_test {
 /// Shared state of the mock ports: the chip, fault injection and counters.
 struct MockBusState {
   At25040bModel chip;
-  bool bus_up_ok = true;      ///< EnsureInitialized() result.
-  int fail_transfer = -1;     ///< Fail the transfer with this index (0-based); -1 never.
-  int lose_transfer = -1;     ///< Report this transfer as done, but the chip never sees it.
+  bool bus_up_ok = true;  ///< EnsureInitialized() result.
+  int fail_transfer = -1; ///< Fail the transfer with this index (0-based); -1 never.
+  int lose_transfer = -1; ///< Report this transfer as done, but the chip never sees it.
+  int lose_from = -1;     ///< From this transfer on, nothing drives MISO (reads 0xFF) and the chip
+                          ///< sees nothing: a module unplugged in the middle of a call.
   int replace_transfer = -1;  ///< Replace every MISO byte of this transfer with `replace_byte`.
   uint8_t replace_byte = 0;   ///< What MISO carries in `replace_transfer`.
   int rx_untouched_from = -1; ///< From this transfer on, report success but never write `rx`.
@@ -57,7 +59,7 @@ struct MockBusState {
     if (rx_untouched_from >= 0 && index >= rx_untouched_from) {
       return true; // a port that claims success and leaves the receive buffer as it was
     }
-    if (index == lose_transfer) {
+    if ((index == lose_transfer) || ((lose_from >= 0) && (index >= lose_from))) {
       if (rx != nullptr) {
         for (std::size_t i = 0; i < len; ++i) {
           rx[i] = 0xFF; // nothing drove MISO

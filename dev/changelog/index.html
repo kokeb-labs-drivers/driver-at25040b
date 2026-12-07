@@ -1185,6 +1185,9 @@ affected API.</p>
 </ul>
 <h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
 <ul>
+<li>A MISO line that floats high during the start-up write enable check is <code>NoDevice</code>: when the status after WREN or WRDI
+  reads 0xFF twice in a row, <code>EnsureInitialized()</code> returns <code>NoDevice</code> instead of <code>BusNoise</code> (one 0xFF alone stays
+  <code>BusNoise</code>). A 0x00 that WREN does not change stays <code>DeviceIdMismatch</code>: the chip cannot tell it from WP held low.</li>
 <li>The repository moved to kokeb-labs-drivers; URLs follow.</li>
 <li>The Hardware page draws the chip from the new <code>docs/hardware.yml</code>: the SOIC-8 pinout with each pin's port hook,
   the block diagram of Figure 3-1, the SPI wiring of Figure 5-1 with WP on a GPIO, and the pin and parts tables,

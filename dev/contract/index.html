@@ -1140,7 +1140,7 @@ this page states only what is specific to it. A change to anything here is a bre
 <details class="kb-figure-desc">
 <summary>Figure description and sources</summary>
 <p>The left column is the start-up as the driver runs it, top to bottom; a pill names the error a step returns, and any step that sends a transfer also returns Bus when it fails. The status is read until it is not busy, for at most Config::write_timeout_us, and an idle status counts only when a second read gives the same byte. With Config::check_write_enable (the default) WP is released, the latch cleared first if it was set, then WREN must show WEN = 1 and WRDI WEN = 0, and WP is parked again; nothing is programmed. Without it, for a board whose WP is tied low, the first kIdentityReadBytes are read twice and must match, a weaker test. The right column lists the bus and board faults the host tests put on the chip model, each with the status byte the driver saw and the error EnsureInitialized() returned, read from the test cases in tests/test_at25040b.cpp. The steps come from initialize(), checkWriteEnableToggle(), checkStableHead() and waitIdle() in src/at25040b.ipp.</p>
-<p>Drawn from: <a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/f02a0226afcc4975c9dca223780177303f698dd0/src/at25040b.ipp"><code>src/at25040b.ipp</code></a> <code>initialize</code>; <a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/f02a0226afcc4975c9dca223780177303f698dd0/src/at25040b.ipp"><code>src/at25040b.ipp</code></a> <code>checkWriteEnableToggle</code>; <a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/f02a0226afcc4975c9dca223780177303f698dd0/src/at25040b.ipp"><code>src/at25040b.ipp</code></a> <code>checkStableHead</code>; <a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/f02a0226afcc4975c9dca223780177303f698dd0/src/at25040b.ipp"><code>src/at25040b.ipp</code></a> <code>waitIdle</code>; <a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/f02a0226afcc4975c9dca223780177303f698dd0/tests/test_at25040b.cpp"><code>tests/test_at25040b.cpp</code></a> <code>start-up fault tests</code>; figure module <a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/f02a0226afcc4975c9dca223780177303f698dd0/docs/diagrams/figures/identity-check.py"><code>docs/diagrams/figures/identity-check.py</code></a>.</p>
+<p>Drawn from: <a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/974f52a040af417027fed969a1ba804e5f2b8752/src/at25040b.ipp"><code>src/at25040b.ipp</code></a> <code>initialize</code>; <a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/974f52a040af417027fed969a1ba804e5f2b8752/src/at25040b.ipp"><code>src/at25040b.ipp</code></a> <code>checkWriteEnableToggle</code>; <a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/974f52a040af417027fed969a1ba804e5f2b8752/src/at25040b.ipp"><code>src/at25040b.ipp</code></a> <code>checkStableHead</code>; <a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/974f52a040af417027fed969a1ba804e5f2b8752/src/at25040b.ipp"><code>src/at25040b.ipp</code></a> <code>waitIdle</code>; <a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/974f52a040af417027fed969a1ba804e5f2b8752/tests/test_at25040b.cpp"><code>tests/test_at25040b.cpp</code></a> <code>start-up fault tests</code>; figure module <a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/974f52a040af417027fed969a1ba804e5f2b8752/docs/diagrams/figures/identity-check.py"><code>docs/diagrams/figures/identity-check.py</code></a>.</p>
 </details>
 <p>The AT25xxxB family has no ID register, so <code>EnsureInitialized()</code> checks behaviour the datasheet guarantees,
 strongest test first:</p>
@@ -1154,7 +1154,9 @@ strongest test first:</p>
    the latch cleared first if it was already set, then WREN must make WEN read 1 and WRDI must make it read 0, and WP
    is parked again. Nothing is programmed. A MISO stuck low reads 0x00, which passes step 1 like an idle chip, but it
    can never show WEN = 1: WEN is set only by a WREN the chip received with WP high (section 6, "Write Enable";
-   Table 6-2), so it proves that a chip, not a line, answers.</li>
+   Table 6-2), so it proves that a chip, not a line, answers. After WREN or WRDI the status reads 0xFF twice in a
+   row only if MISO floats (no write cycle runs at start-up): <code>NoDevice</code>; one 0xFF alone is <code>BusNoise</code>. A 0x00 that
+   WREN does not change cannot be told from WP held low, so it stays <code>DeviceIdMismatch</code>.</li>
 <li><strong>Without step 2</strong>, for a board whose WP pin is tied low (the chip then never sets WEN), the first
    <code>kIdentityReadBytes</code> (8) are read twice and must match (<code>BusNoise</code> otherwise). This is weaker: a dead bus with
    MISO stuck low passes it.</li>
@@ -1307,7 +1309,7 @@ them, plus six chip-specific values.</p>
 <tr>
 <td><code>NoDevice</code></td>
 <td>16</td>
-<td>At start-up, the status read 0xFF for the whole timeout: nothing drives MISO</td>
+<td>At start-up, the status read 0xFF for the whole timeout, or twice in a row after WREN or WRDI: nothing drives MISO</td>
 </tr>
 <tr>
 <td><code>BusNoise</code></td>

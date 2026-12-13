@@ -13,6 +13,8 @@ version bump (a minor bump before 1.0).
 
 ### Changed
 
+- **plan-driver skill: the driver stands on its own.** The plan no longer surveys kb-core or proposes
+  concepts to it; section 5 lists what the driver asks of its own port and board instead.
 - A MISO line that floats high during the start-up write enable check is `NoDevice`: when the status after WREN or WRDI
   reads 0xFF twice in a row, `EnsureInitialized()` returns `NoDevice` instead of `BusNoise` (one 0xFF alone stays
   `BusNoise`). A 0x00 that WREN does not change stays `DeviceIdMismatch`: the chip cannot tell it from WP held low.

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The driver-at25040b authors
+// Copyright (c) 2026 Kokeb Labs
 /**
  * @file mock_at25040b.hpp
  * @brief A protocol model of the AT25010B, AT25020B and AT25040B for the host tests. The mock ports

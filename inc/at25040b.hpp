@@ -1,7 +1,7 @@
 /**
  * @file at25040b.hpp
  * @brief AT25040B driver: the one header to include.
- * @copyright Copyright (c) 2026 The driver-at25040b authors. SPDX-License-Identifier: MIT
+ * @copyright Copyright (c) 2026 Kokeb Labs. SPDX-License-Identifier: MIT
  *
  * @details
  * `at25040b::AT25040B<Port>` drives one AT25010B, AT25020B or AT25040B SPI serial EEPROM through

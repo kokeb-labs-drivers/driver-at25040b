@@ -3,7 +3,7 @@
  * @file at25040b_spi_interface.hpp
  * @brief The SPI port of the AT25040B driver: the bus requirements, the CRTP base, its pin enums,
  * the `SpiPort` concept and the instruction framing.
- * @copyright Copyright (c) 2026 The driver-at25040b authors. SPDX-License-Identifier: MIT
+ * @copyright Copyright (c) 2026 Kokeb Labs. SPDX-License-Identifier: MIT
  *
  * @details
  * The driver never calls an SDK. It calls hooks on a class you derive from

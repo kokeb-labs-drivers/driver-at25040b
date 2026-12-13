@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# Copyright (c) 2026 The driver-at25040b authors
+# Copyright (c) 2026 Kokeb Labs
 
 """Write() step by step: the status check, block protection, WP, then per page WREN, WRITE, the write cycle and the
 read-back, with the error each step can return.

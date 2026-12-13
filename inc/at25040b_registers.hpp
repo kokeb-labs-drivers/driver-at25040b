@@ -1,7 +1,7 @@
 /**
  * @file at25040b_registers.hpp
  * @brief Instruction opcodes and status register bits of the AT25010B, AT25020B and AT25040B.
- * @copyright Copyright (c) 2026 The driver-at25040b authors. SPDX-License-Identifier: MIT
+ * @copyright Copyright (c) 2026 Kokeb Labs. SPDX-License-Identifier: MIT
  *
  * @details
  * Section and table numbers refer to the AT25010B/020B/040B datasheet, Atmel-8707F (01/2015). The

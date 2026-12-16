@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The driver-at25040b authors
+// Copyright (c) 2026 Kokeb Labs
 /**
  * @file mock_at25040b_bus.hpp
  * @brief SPI mock ports over the chip model.

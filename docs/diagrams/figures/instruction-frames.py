@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# Copyright (c) 2026 The driver-at25040b authors
+# Copyright (c) 2026 Kokeb Labs
 
 """The six instructions as the driver sends them: one transfer each, byte by byte, with A8 in the opcode.
 

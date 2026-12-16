@@ -2,7 +2,7 @@
  * @file at25040b_types.hpp
  * @brief Public types of the AT25040B driver: errors, `Result<T>`, variants, block protection and
  * configuration.
- * @copyright Copyright (c) 2026 The driver-at25040b authors. SPDX-License-Identifier: MIT
+ * @copyright Copyright (c) 2026 Kokeb Labs. SPDX-License-Identifier: MIT
  *
  * @details
  * Everything here is plain data with no platform dependency, so handlers, tests and tools can

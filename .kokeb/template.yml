@@ -12,7 +12,7 @@ description: "C++20 driver for the Microchip AT25010B, AT25020B and AT25040B SPI
 include_root: null
 org: "kokeb-labs-drivers"
 repo: "driver-at25040b"
-author: "The driver-at25040b authors"
+author: "Kokeb Labs"
 license: "MIT"
 datasheet: null
 platforms: [host, esp32]

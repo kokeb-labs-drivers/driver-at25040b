@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# Copyright (c) 2026 The driver-at25040b authors
+# Copyright (c) 2026 Kokeb Labs
 # =============================================================================
 # AT25040B driver: host tests
 # =============================================================================

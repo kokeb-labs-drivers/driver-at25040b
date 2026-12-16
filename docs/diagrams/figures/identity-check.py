@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# Copyright (c) 2026 The driver-at25040b authors
+# Copyright (c) 2026 Kokeb Labs
 
 """EnsureInitialized(): the identity check, strongest test first, and what each bus fault looks like to it.
 

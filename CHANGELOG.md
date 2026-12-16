@@ -81,7 +81,7 @@ version bump (a minor bump before 1.0).
   in the `ToString(Error)`, `CapacityBytes()` and `ProtectedFrom()` switches, with `-Wswitch-enum` in the test flags
   so a new enumerator still warns (Rule 9.4.2); the `.ipp` include at the end of `at25040b.hpp` marked as deviation
   MD-CPP-009 (Rule 19.0.3). No change in behaviour.
-- Follows the driver template's portable ownership: copyright belongs to `The driver-at25040b authors` (`LICENSE`, every
+- Follows the driver template's portable ownership: copyright belongs to `Kokeb Labs` (`LICENSE`, every
   source header, `driver.yml` `authors`, the docs footer). `tools/check_standalone.py` runs in the *Handbook source
   checks* job and keeps the code and docs about this chip only. `AGENTS.md` follows the template's structure; the
   issue and PR templates ask for the board, MCU and port in one field.

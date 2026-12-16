@@ -1,7 +1,7 @@
 /**
  * @file at25040b.ipp
  * @brief AT25040B driver implementation, included by `at25040b.hpp`.
- * @copyright Copyright (c) 2026 The driver-at25040b authors. SPDX-License-Identifier: MIT
+ * @copyright Copyright (c) 2026 Kokeb Labs. SPDX-License-Identifier: MIT
  *
  * Section and table numbers refer to the AT25010B/020B/040B datasheet, Atmel-8707F (01/2015).
  */

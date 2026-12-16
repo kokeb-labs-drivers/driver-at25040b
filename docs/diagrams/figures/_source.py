@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# Copyright (c) 2026 The driver-at25040b authors
+# Copyright (c) 2026 Kokeb Labs
 
 """Shared helpers for the AT25040B figures: read constants, function bodies and tests from the repository.
 

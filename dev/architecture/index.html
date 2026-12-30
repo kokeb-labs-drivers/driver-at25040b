@@ -76,7 +76,7 @@
 
 
     
-  <link rel="stylesheet" href="../assets/kokeb/kokeb.css">
+  <link rel="stylesheet" href="../assets/kokeb/kokeb.css"><link rel="stylesheet" href="../assets/kokeb/kb-learn.css">
 
     
       
@@ -1020,7 +1020,7 @@
 <details class="kb-figure-desc">
 <summary>Figure description and sources</summary>
 <p>Top to bottom, each arrow is a call. Your application calls one object, whose public calls are listed from the umbrella header in inc/. The core turns each call into register reads and writes and hands them to the port contract (the CRTP base in inc/*_interface.hpp), which forwards them, at compile time, to the hooks of the port class you write; your port moves the bytes on the bus. The notes on the right say which layers stay the same on every MCU and which one you write. A library without a port contract has only the first two layers.</p>
-<p>Drawn from: <a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/e8866fd66c6f29539b16997146f8347ead745932/inc/at25040b.hpp"><code>inc/at25040b.hpp</code></a> <code>public calls</code>; <a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/e8866fd66c6f29539b16997146f8347ead745932/inc/at25040b_spi_interface.hpp"><code>inc/at25040b_spi_interface.hpp</code></a> <code>SpiInterface</code>; figure module <a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/e8866fd66c6f29539b16997146f8347ead745932/docs/diagrams/figures/driver-layers.py"><code>docs/diagrams/figures/driver-layers.py</code></a>.</p>
+<p>Drawn from: <a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/75d2c9704e1b0fd4686642acce17c7d725ac2008/inc/at25040b.hpp"><code>inc/at25040b.hpp</code></a> <code>public calls</code>; <a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/75d2c9704e1b0fd4686642acce17c7d725ac2008/inc/at25040b_spi_interface.hpp"><code>inc/at25040b_spi_interface.hpp</code></a> <code>SpiInterface</code>; figure module <a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/75d2c9704e1b0fd4686642acce17c7d725ac2008/docs/diagrams/figures/driver-layers.py"><code>docs/diagrams/figures/driver-layers.py</code></a>.</p>
 </details>
 <h2 id="layers">Layers<a class="headerlink" href="#layers" title="Permanent link">&para;</a></h2>
 <table>
@@ -1034,22 +1034,22 @@
 <tbody>
 <tr>
 <td>Core</td>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/e8866fd66c6f29539b16997146f8347ead745932/inc/at25040b.hpp"><code>inc/at25040b.hpp</code></a>, <a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/e8866fd66c6f29539b16997146f8347ead745932/src/at25040b.ipp"><code>src/at25040b.ipp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/75d2c9704e1b0fd4686642acce17c7d725ac2008/inc/at25040b.hpp"><code>inc/at25040b.hpp</code></a>, <a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/75d2c9704e1b0fd4686642acce17c7d725ac2008/src/at25040b.ipp"><code>src/at25040b.ipp</code></a></td>
 <td>Lifecycle, identity check, range checks, page split, write cycle waits, WP handling, verification, errors</td>
 </tr>
 <tr>
 <td>Types and registers</td>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/e8866fd66c6f29539b16997146f8347ead745932/inc/at25040b_types.hpp"><code>inc/at25040b_types.hpp</code></a>, <a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/e8866fd66c6f29539b16997146f8347ead745932/inc/at25040b_registers.hpp"><code>inc/at25040b_registers.hpp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/75d2c9704e1b0fd4686642acce17c7d725ac2008/inc/at25040b_types.hpp"><code>inc/at25040b_types.hpp</code></a>, <a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/75d2c9704e1b0fd4686642acce17c7d725ac2008/inc/at25040b_registers.hpp"><code>inc/at25040b_registers.hpp</code></a></td>
 <td><code>Error</code>, <code>Result&lt;T&gt;</code>, <code>Variant</code>, <code>BlockProtect</code>, <code>Status</code>, <code>Config</code>; the opcodes and status bits</td>
 </tr>
 <tr>
 <td>Port contract</td>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/e8866fd66c6f29539b16997146f8347ead745932/inc/at25040b_spi_interface.hpp"><code>inc/at25040b_spi_interface.hpp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/75d2c9704e1b0fd4686642acce17c7d725ac2008/inc/at25040b_spi_interface.hpp"><code>inc/at25040b_spi_interface.hpp</code></a></td>
 <td>The bus requirements, the CRTP base, <code>CtrlPin</code> and <code>GpioSignal</code>, the <code>SpiPort</code> concept, <code>detail::EepromBus</code> (one transfer per instruction, A8 in the opcode, the transfer buffers)</td>
 </tr>
 <tr>
 <td>Compile-time helpers</td>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/e8866fd66c6f29539b16997146f8347ead745932/inc/at25040b_detail.hpp"><code>inc/at25040b_detail.hpp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/75d2c9704e1b0fd4686642acce17c7d725ac2008/inc/at25040b_detail.hpp"><code>inc/at25040b_detail.hpp</code></a></td>
 <td>Exact hook probes, <code>Field&lt;&gt;</code> for BP1:BP0, enumerator checks; no run-time code</td>
 </tr>
 <tr>
@@ -1059,7 +1059,7 @@
 </tr>
 <tr>
 <td>Kconfig layer</td>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/e8866fd66c6f29539b16997146f8347ead745932/inc/at25040b_kconfig.hpp"><code>inc/at25040b_kconfig.hpp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/75d2c9704e1b0fd4686642acce17c7d725ac2008/inc/at25040b_kconfig.hpp"><code>inc/at25040b_kconfig.hpp</code></a></td>
 <td>Optional: a <code>Config</code> from ESP-IDF menuconfig</td>
 </tr>
 </tbody>
@@ -1075,6 +1075,27 @@
 <p>Participants, left to right: Your code, AT25040B<Port> and Your port. The steps run from top to bottom. Your code sends Read(0x1F0, buf) (16 bytes) to AT25040B<Port>. AT25040B<Port> sends Transfer(RDSR) to Your port. Your port returns true, status 0x00 to AT25040B<Port>. AT25040B<Port> sends Transfer(RDSR) to Your port. Your port returns true, status 0x00 (confirmed idle) to AT25040B<Port>. AT25040B<Port> sends Transfer(READ 0x0B, 0xF0, 16 bytes) to Your port. Your port returns true, 16 bytes to AT25040B<Port>. AT25040B<Port> returns Result<void>{Ok} to Your code.</p>
 <p>Drawn from: <a href="../model/one-read-through-the-layers.seq.yml"><code>docs/model/one-read-through-the-layers.seq.yml</code></a>.</p>
 </details>
+<details class="kb-figure-steps">
+<summary>Step through this figure</summary>
+<div class="kb-walk">
+<ol class="kb-stack" id="kb-seq-one-read-through-the-layers-1" aria-label="Participants of the figure">
+<li data-layer="app"><span><b>Your code</b></span></li>
+<li data-layer="core"><span><b>AT25040B&lt;Port&gt;</b></span></li>
+<li data-layer="port"><span><b>Your port</b></span></li>
+</ol>
+<div class="kb-tour" data-stack="kb-seq-one-read-through-the-layers-1">
+<div class="kb-tour__step" data-layer="app core"><p><strong>Your code</strong> calls <strong>AT25040B&lt;Port&gt;</strong>: <code>Read(0x1F0, buf) (16 bytes)</code></p></div>
+<div class="kb-tour__step" data-layer="core port"><p><strong>AT25040B&lt;Port&gt;</strong> calls <strong>Your port</strong>: <code>Transfer(RDSR)</code></p></div>
+<div class="kb-tour__step" data-layer="port core"><p><strong>Your port</strong> answers <strong>AT25040B&lt;Port&gt;</strong> with <code>true, status 0x00</code></p></div>
+<div class="kb-tour__step" data-layer="core port"><p><strong>AT25040B&lt;Port&gt;</strong> calls <strong>Your port</strong>: <code>Transfer(RDSR)</code></p></div>
+<div class="kb-tour__step" data-layer="port core"><p><strong>Your port</strong> answers <strong>AT25040B&lt;Port&gt;</strong> with <code>true, status 0x00 (confirmed idle)</code></p></div>
+<div class="kb-tour__step" data-layer="core port"><p><strong>AT25040B&lt;Port&gt;</strong> calls <strong>Your port</strong>: <code>Transfer(READ 0x0B, 0xF0, 16 bytes)</code></p></div>
+<div class="kb-tour__step" data-layer="port core"><p><strong>Your port</strong> answers <strong>AT25040B&lt;Port&gt;</strong> with <code>true, 16 bytes</code></p></div>
+<div class="kb-tour__step" data-layer="core app"><p><strong>AT25040B&lt;Port&gt;</strong> answers <strong>Your code</strong> with <code>Result&lt;void&gt;{Ok}</code></p></div>
+</div>
+</div>
+</details>
+
 <p>A longer read sends one READ every 16 bytes, recomputing A8 for each; <code>Read(..., Verify::ReadBack)</code> sends each READ
 twice and compares. A write is drawn on the
 <a href="../api-guide/#write">API guide</a>.</p>
@@ -1153,19 +1174,19 @@ value of it changes what the chip does.</p>
 <tbody>
 <tr>
 <td>The public API</td>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/e8866fd66c6f29539b16997146f8347ead745932/inc/at25040b.hpp"><code>inc/at25040b.hpp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/75d2c9704e1b0fd4686642acce17c7d725ac2008/inc/at25040b.hpp"><code>inc/at25040b.hpp</code></a></td>
 </tr>
 <tr>
 <td>How a call is implemented</td>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/e8866fd66c6f29539b16997146f8347ead745932/src/at25040b.ipp"><code>src/at25040b.ipp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/75d2c9704e1b0fd4686642acce17c7d725ac2008/src/at25040b.ipp"><code>src/at25040b.ipp</code></a></td>
 </tr>
 <tr>
 <td>Opcodes and status bits</td>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/e8866fd66c6f29539b16997146f8347ead745932/inc/at25040b_registers.hpp"><code>inc/at25040b_registers.hpp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/75d2c9704e1b0fd4686642acce17c7d725ac2008/inc/at25040b_registers.hpp"><code>inc/at25040b_registers.hpp</code></a></td>
 </tr>
 <tr>
 <td>The port contract and the instruction framing</td>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/e8866fd66c6f29539b16997146f8347ead745932/inc/at25040b_spi_interface.hpp"><code>inc/at25040b_spi_interface.hpp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/75d2c9704e1b0fd4686642acce17c7d725ac2008/inc/at25040b_spi_interface.hpp"><code>inc/at25040b_spi_interface.hpp</code></a></td>
 </tr>
 </tbody>
 </table>
@@ -1292,7 +1313,7 @@ value of it changes what the chip does.</p>
   
       <script src="../assets/javascripts/bundle.c21346df.min.js"></script>
       
-    <script>
+    <script defer src="../assets/kokeb/kb-learn.js"></script><script>
     (function () {
       function fix() {
         var buttons = document.querySelectorAll(".md-version__current");

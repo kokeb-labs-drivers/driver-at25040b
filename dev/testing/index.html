@@ -16,7 +16,7 @@
         <link rel="prev" href="../datasheet/">
       
       
-        <link rel="next" href="../diagrams/">
+        <link rel="next" href="../verification/">
       
       
         
@@ -637,6 +637,8 @@
         
       
         
+      
+        
           
         
       
@@ -835,6 +837,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#requirements-and-their-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Requirements and their tests
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#fuzz-tests" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -893,6 +906,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../verification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Verification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -994,6 +1035,17 @@
     <span class="md-ellipsis">
       
         Host tests
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#requirements-and-their-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Requirements and their tests
       
     </span>
   </a>
@@ -1115,64 +1167,77 @@ example compiles <code>at25040b_cxx20_check.cpp</code> the same way inside ESP-I
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/62e841495f579885c7fd7a7ca090d57d4e96c4d5/tests/test_at25040b.cpp"><code>tests/test_at25040b.cpp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/1c6ce078f20af15d133e16e69de4946bcb98baa2/tests/test_at25040b.cpp"><code>tests/test_at25040b.cpp</code></a></td>
 <td>The lifecycle (no I/O before the start, a retried start, re-probe), <code>Validate()</code>, the identity check against every bus fault, reads (chunks, A8, verification, waiting out a write cycle, a glitched status), writes (page split, a 512-byte whole-array write, WP, block protection, an ignored WRITE, a stuck cell, a cycle that never ends, a failing WP pin, the smaller parts), the status and block protection, logging</td>
 </tr>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/62e841495f579885c7fd7a7ca090d57d4e96c4d5/tests/test_bus_faults.cpp"><code>tests/test_bus_faults.cpp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/1c6ce078f20af15d133e16e69de4946bcb98baa2/tests/test_bus_faults.cpp"><code>tests/test_bus_faults.cpp</code></a></td>
 <td>Every transfer and every WP pin write of every operation, <code>EnsureInitialized()</code> included, fails in turn and each returns <code>Bus</code> (a transfer) or <code>Pin</code> (a pin write) with WP parked; every transfer of a write is lost in turn and none yields <code>Ok</code> without the data</td>
 </tr>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/62e841495f579885c7fd7a7ca090d57d4e96c4d5/tests/test_model.cpp"><code>tests/test_model.cpp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/1c6ce078f20af15d133e16e69de4946bcb98baa2/tests/test_model.cpp"><code>tests/test_model.cpp</code></a></td>
 <td>The model's map against the driver's, at compile time: opcodes, status bits, sizes, Table 6-4 for every part and level</td>
 </tr>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/62e841495f579885c7fd7a7ca090d57d4e96c4d5/tests/fuzz/fuzz_at25040b.cpp"><code>tests/fuzz/</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/1c6ce078f20af15d133e16e69de4946bcb98baa2/tests/fuzz/fuzz_at25040b.cpp"><code>tests/fuzz/</code></a></td>
 <td>The fuzz target; CTest replays its corpus (<code>at25040b_fuzz_at25040b_corpus</code>), see below</td>
 </tr>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/62e841495f579885c7fd7a7ca090d57d4e96c4d5/tests/test_errors.cpp"><code>tests/test_errors.cpp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/1c6ce078f20af15d133e16e69de4946bcb98baa2/tests/test_errors.cpp"><code>tests/test_errors.cpp</code></a></td>
 <td>Every chip-specific value (16 to 21) is returned by a real call</td>
 </tr>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/62e841495f579885c7fd7a7ca090d57d4e96c4d5/tests/test_version.cpp"><code>tests/test_version.cpp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/1c6ce078f20af15d133e16e69de4946bcb98baa2/tests/test_version.cpp"><code>tests/test_version.cpp</code></a></td>
 <td>The version getters follow the generated header (also against a 9.8.7 probe)</td>
 </tr>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/62e841495f579885c7fd7a7ca090d57d4e96c4d5/tests/test_kconfig.cpp"><code>tests/test_kconfig.cpp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/1c6ce078f20af15d133e16e69de4946bcb98baa2/tests/test_kconfig.cpp"><code>tests/test_kconfig.cpp</code></a></td>
 <td><code>KconfigDefaults()</code> with and without <code>CONFIG_</code> values</td>
 </tr>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/62e841495f579885c7fd7a7ca090d57d4e96c4d5/tests/compile_fail/port_without_delay.cpp"><code>tests/compile_fail/</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/1c6ce078f20af15d133e16e69de4946bcb98baa2/tests/compile_fail/port_without_delay.cpp"><code>tests/compile_fail/</code></a></td>
 <td>Code that must not compile, each for its <code>EXPECT:</code> diagnostic: a port without <code>DelayUs()</code>, a <code>void GpioSet()</code>, a class that is not a port, a <code>Transfer()</code> with a narrower length or without <code>noexcept</code>, a <code>DelayUs(uint16_t)</code></td>
 </tr>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/62e841495f579885c7fd7a7ca090d57d4e96c4d5/tests/mock_at25040b.hpp"><code>tests/mock_at25040b.hpp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/1c6ce078f20af15d133e16e69de4946bcb98baa2/tests/mock_at25040b.hpp"><code>tests/mock_at25040b.hpp</code></a></td>
 <td>The chip model; the mock ports over it are in <code>mock_at25040b_bus.hpp</code></td>
 </tr>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/62e841495f579885c7fd7a7ca090d57d4e96c4d5/tests/check_version_copy.cmake"><code>tests/check_version_copy.cmake</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/1c6ce078f20af15d133e16e69de4946bcb98baa2/tests/check_version_copy.cmake"><code>tests/check_version_copy.cmake</code></a></td>
 <td><code>_config/Doxyfile</code> carries the CMake version</td>
 </tr>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/62e841495f579885c7fd7a7ca090d57d4e96c4d5/examples/host/README.md"><code>examples/host/</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/1c6ce078f20af15d133e16e69de4946bcb98baa2/examples/host/README.md"><code>examples/host/</code></a></td>
 <td>The host example, built with the test flags and run (<code>at25040b_host_example</code>)</td>
 </tr>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/62e841495f579885c7fd7a7ca090d57d4e96c4d5/tests/check_install.cmake"><code>tests/check_install.cmake</code></a></td>
-<td>Installs into a scratch prefix and builds <a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/62e841495f579885c7fd7a7ca090d57d4e96c4d5/tests/install_consumer/CMakeLists.txt"><code>tests/install_consumer/</code></a> with <code>find_package(at25040b)</code></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/1c6ce078f20af15d133e16e69de4946bcb98baa2/tests/check_install.cmake"><code>tests/check_install.cmake</code></a></td>
+<td>Installs into a scratch prefix and builds <a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/1c6ce078f20af15d133e16e69de4946bcb98baa2/tests/install_consumer/CMakeLists.txt"><code>tests/install_consumer/</code></a> with <code>find_package(at25040b)</code></td>
 </tr>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/62e841495f579885c7fd7a7ca090d57d4e96c4d5/tests/check_doxygen.cmake"><code>tests/check_doxygen.cmake</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/1c6ce078f20af15d133e16e69de4946bcb98baa2/tests/check_doxygen.cmake"><code>tests/check_doxygen.cmake</code></a></td>
 <td>Doxygen with <code>_config/Doxyfile</code> and warnings as errors, when <code>doxygen</code> is installed</td>
 </tr>
 </tbody>
 </table>
 <p>The model does not reproduce the chip's electrical behaviour, its real write cycle time (it uses 3 ms) or what a
 partly clocked WRITE does: see <a href="../limitations/">Status and limitations</a>.</p>
+<h2 id="requirements-and-their-tests">Requirements and their tests<a class="headerlink" href="#requirements-and-their-tests" title="Permanent link">&para;</a></h2>
+<p><strong>Requirements traced to host tests; not verified on hardware; not certified.</strong></p>
+<p><a href="../requirements.yml"><code>docs/requirements.yml</code></a> lists what the driver promises, one testable statement per entry with its
+source. Each entry is approved or proposed; the page says how many are approved. A test names the requirements it
+verifies in one comment line above it, and the code of a safety requirement names it too.
+<a href="../verification/">Verification</a> is generated from the two. After a change, run the generator from a
+<a href="https://github.com/kokeb-labs/ci-tools/blob/main/docs/ru-traceability.md">ci-tools</a> checkout:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>python3<span class="w"> </span>../ci-tools/tools/traceability/traceability.py<span class="w"> </span>write
+</span></code></pre></div>
+<p>When a requirement changes its meaning, raise its <code>version</code>; every tag must then name the new one, so each test is
+looked at again. Results never go into the repository: the <code>Traceability</code> job reads them from the host tests of the
+same run and keeps the matrix, per compiler, in the run's <code>traceability</code> artifact. The hardware column says "not run".
+The job only reports: a finding is a warning.</p>
 <h2 id="fuzz-tests">Fuzz tests<a class="headerlink" href="#fuzz-tests" title="Permanent link">&para;</a></h2>
 <p>Everything the driver receives comes from MISO, so MISO is what a noisy cable, an unplugged module or a broken chip
-controls. <a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/62e841495f579885c7fd7a7ca090d57d4e96c4d5/tests/fuzz/fuzz_at25040b.cpp"><code>tests/fuzz/fuzz_at25040b.cpp</code></a> lets libFuzzer choose a configuration,
+controls. <a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/1c6ce078f20af15d133e16e69de4946bcb98baa2/tests/fuzz/fuzz_at25040b.cpp"><code>tests/fuzz/fuzz_at25040b.cpp</code></a> lets libFuzzer choose a configuration,
 then up to 64 driver calls, and on every transfer what the bus does: pass the model's reply, fail the transfer, lose
 it (the chip never sees it, MISO floats), flip bits of the reply or replace it; on every WP pin write, pass or fail
 it. Between calls it changes the board: MISO floating, stuck low, echoing or noisy, HOLD strapped to CS, WP tied
@@ -1201,13 +1266,13 @@ and aborts, naming the line, when one breaks:</p>
   busy chip ignored both READs, both copies read 0xFF, and <code>Read()</code> returned <code>Ok</code> with wrong bytes. An idle status now
   counts only when a second read confirms it (<code>regress-idle-glitch-during-cycle</code>).</li>
 </ul>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># libFuzzer needs Clang (on macOS, Homebrew's LLVM)</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>cmake<span class="w"> </span>-S<span class="w"> </span>.<span class="w"> </span>-B<span class="w"> </span>build-fuzz<span class="w"> </span>-DCMAKE_CXX_COMPILER<span class="o">=</span>clang++<span class="w"> </span>-DAT25040B_BUILD_TESTS<span class="o">=</span>ON<span class="w"> </span>-DAT25040B_BUILD_FUZZERS<span class="o">=</span>ON
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>cmake<span class="w"> </span>--build<span class="w"> </span>build-fuzz<span class="w"> </span>--target<span class="w"> </span>fuzz_at25040b
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>./build-fuzz/tests/fuzz/fuzz_at25040b<span class="w"> </span>-max_total_time<span class="o">=</span><span class="m">300</span><span class="w"> </span>tests/fuzz/corpus/fuzz_at25040b
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># libFuzzer needs Clang (on macOS, Homebrew's LLVM)</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>cmake<span class="w"> </span>-S<span class="w"> </span>.<span class="w"> </span>-B<span class="w"> </span>build-fuzz<span class="w"> </span>-DCMAKE_CXX_COMPILER<span class="o">=</span>clang++<span class="w"> </span>-DAT25040B_BUILD_TESTS<span class="o">=</span>ON<span class="w"> </span>-DAT25040B_BUILD_FUZZERS<span class="o">=</span>ON
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>cmake<span class="w"> </span>--build<span class="w"> </span>build-fuzz<span class="w"> </span>--target<span class="w"> </span>fuzz_at25040b
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>./build-fuzz/tests/fuzz/fuzz_at25040b<span class="w"> </span>-max_total_time<span class="o">=</span><span class="m">300</span><span class="w"> </span>tests/fuzz/corpus/fuzz_at25040b
 </span></code></pre></div>
 <p>The same file also builds without libFuzzer as <code>fuzz_replay_fuzz_at25040b</code>, and CTest replays every input in
-<a href="https://github.com/kokeb-labs-drivers/driver-at25040b/tree/62e841495f579885c7fd7a7ca090d57d4e96c4d5/tests/fuzz/corpus/fuzz_at25040b"><code>tests/fuzz/corpus/fuzz_at25040b/</code></a> on GCC and Clang: the seeds, and every input
+<a href="https://github.com/kokeb-labs-drivers/driver-at25040b/tree/1c6ce078f20af15d133e16e69de4946bcb98baa2/tests/fuzz/corpus/fuzz_at25040b"><code>tests/fuzz/corpus/fuzz_at25040b/</code></a> on GCC and Clang: the seeds, and every input
 that ever broke a promise (<code>regress-*</code>), so a fixed bug stays fixed. CI fuzzes for 120 s on every pull request
 (job <code>Host quality / fuzz</code>). After the fixes, ten minutes of local fuzzing (9.6 million runs, 451 coverage edges)
 broke no promise; after the move to spans, the <code>Pin</code> error and <code>ReadRawStatus()</code>, 200 s more (2.28 million runs,
@@ -1215,7 +1280,7 @@ broke no promise; after the move to spans, the <code>Pin</code> error and <code>
 <h2 id="quality-gates">Quality gates<a class="headerlink" href="#quality-gates" title="Permanent link">&para;</a></h2>
 <p>The <code>Host quality</code> job measures the library code, <code>inc/</code> and <code>src/</code> only (tests and examples are left out), and
 fails when a value is over the limits of this repository's assurance level, <code>high</code> (set in
-<a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/62e841495f579885c7fd7a7ca090d57d4e96c4d5/.kokeb/handbook.yml"><code>.kokeb/handbook.yml</code></a>, defined by the handbook's ADR-0020):</p>
+<a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/1c6ce078f20af15d133e16e69de4946bcb98baa2/.kokeb/handbook.yml"><code>.kokeb/handbook.yml</code></a>, defined by the handbook's ADR-0020):</p>
 <table>
 <thead>
 <tr>
@@ -1278,29 +1343,29 @@ fails when a value is over the limits of this repository's assurance level, <cod
 </table>
 <p>The local figures are GCC 15 and gcovr 8.7 with the CI's options; CI uses GCC 14. The reports are in the run's
 <code>host-quality-reports</code> artifact and its step summary. To run the gates locally:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Coverage (GCC 14 or later), then the complexity limits</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>cmake<span class="w"> </span>-S<span class="w"> </span>.<span class="w"> </span>-B<span class="w"> </span>build-cov<span class="w"> </span>-DCMAKE_CXX_COMPILER<span class="o">=</span>g++-14<span class="w"> </span>-DAT25040B_BUILD_TESTS<span class="o">=</span>ON<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>-DCMAKE_CXX_FLAGS<span class="o">=</span><span class="s2">"--coverage -O0 -fcondition-coverage"</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>cmake<span class="w"> </span>--build<span class="w"> </span>build-cov<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>ctest<span class="w"> </span>--test-dir<span class="w"> </span>build-cov
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>gcovr<span class="w"> </span>--root<span class="w"> </span>.<span class="w"> </span>--filter<span class="w"> </span>inc/<span class="w"> </span>--filter<span class="w"> </span>src/<span class="w"> </span>--merge-lines<span class="w"> </span>--exclude-unreachable-branches<span class="w"> </span>--txt<span class="w"> </span>build-cov
-</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>lizard<span class="w"> </span>-m<span class="w"> </span>-C<span class="w"> </span><span class="m">15</span><span class="w"> </span>-L<span class="w"> </span><span class="m">60</span><span class="w"> </span>-a<span class="w"> </span><span class="m">6</span><span class="w"> </span>inc/*.hpp<span class="w"> </span>src/*.ipp<span class="w">   </span><span class="c1"># list the files: lizard skips .ipp in a directory</span>
-</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Sanitizers (Clang)</span>
-</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>cmake<span class="w"> </span>-S<span class="w"> </span>.<span class="w"> </span>-B<span class="w"> </span>build-san<span class="w"> </span>-DCMAKE_CXX_COMPILER<span class="o">=</span>clang++<span class="w"> </span>-DAT25040B_BUILD_TESTS<span class="o">=</span>ON<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span>-DCMAKE_CXX_FLAGS<span class="o">=</span><span class="s2">"-fsanitize=address,undefined -fno-sanitize-recover=all -O1 -g"</span>
-</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>cmake<span class="w"> </span>--build<span class="w"> </span>build-san<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>ctest<span class="w"> </span>--test-dir<span class="w"> </span>build-san<span class="w"> </span>--output-on-failure
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Coverage (GCC 14 or later), then the complexity limits</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>cmake<span class="w"> </span>-S<span class="w"> </span>.<span class="w"> </span>-B<span class="w"> </span>build-cov<span class="w"> </span>-DCMAKE_CXX_COMPILER<span class="o">=</span>g++-14<span class="w"> </span>-DAT25040B_BUILD_TESTS<span class="o">=</span>ON<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>-DCMAKE_CXX_FLAGS<span class="o">=</span><span class="s2">"--coverage -O0 -fcondition-coverage"</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>cmake<span class="w"> </span>--build<span class="w"> </span>build-cov<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>ctest<span class="w"> </span>--test-dir<span class="w"> </span>build-cov
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>gcovr<span class="w"> </span>--root<span class="w"> </span>.<span class="w"> </span>--filter<span class="w"> </span>inc/<span class="w"> </span>--filter<span class="w"> </span>src/<span class="w"> </span>--merge-lines<span class="w"> </span>--exclude-unreachable-branches<span class="w"> </span>--txt<span class="w"> </span>build-cov
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>lizard<span class="w"> </span>-m<span class="w"> </span>-C<span class="w"> </span><span class="m">15</span><span class="w"> </span>-L<span class="w"> </span><span class="m">60</span><span class="w"> </span>-a<span class="w"> </span><span class="m">6</span><span class="w"> </span>inc/*.hpp<span class="w"> </span>src/*.ipp<span class="w">   </span><span class="c1"># list the files: lizard skips .ipp in a directory</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># Sanitizers (Clang)</span>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>cmake<span class="w"> </span>-S<span class="w"> </span>.<span class="w"> </span>-B<span class="w"> </span>build-san<span class="w"> </span>-DCMAKE_CXX_COMPILER<span class="o">=</span>clang++<span class="w"> </span>-DAT25040B_BUILD_TESTS<span class="o">=</span>ON<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span>-DCMAKE_CXX_FLAGS<span class="o">=</span><span class="s2">"-fsanitize=address,undefined -fno-sanitize-recover=all -O1 -g"</span>
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>cmake<span class="w"> </span>--build<span class="w"> </span>build-san<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>ctest<span class="w"> </span>--test-dir<span class="w"> </span>build-san<span class="w"> </span>--output-on-failure
 </span></code></pre></div>
 <p>The fuzz gate runs locally as shown in <a href="#fuzz-tests">Fuzz tests</a>.</p>
-<p>clang-tidy 20 (<a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/62e841495f579885c7fd7a7ca090d57d4e96c4d5/_config/.clang-tidy"><code>_config/.clang-tidy</code></a>: bugprone, CERT, clang-analyzer,
+<p>clang-tidy 20 (<a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/1c6ce078f20af15d133e16e69de4946bcb98baa2/_config/.clang-tidy"><code>_config/.clang-tidy</code></a>: bugprone, CERT, clang-analyzer,
 cppcoreguidelines, modernize, performance, portability and readability, each disabled check with its reason) and
 cppcheck (strict) run in the <code>C++ lint</code> and <code>Repository checks</code> jobs and fail on any finding.</p>
 <h2 id="documentation-snippets">Documentation snippets<a class="headerlink" href="#documentation-snippets" title="Permanent link">&para;</a></h2>
-<p>Every C++ block on this site is included from <a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/62e841495f579885c7fd7a7ca090d57d4e96c4d5/tests/docs/my_port.hpp"><code>tests/docs/</code></a>, which the host build
+<p>Every C++ block on this site is included from <a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/1c6ce078f20af15d133e16e69de4946bcb98baa2/tests/docs/my_port.hpp"><code>tests/docs/</code></a>, which the host build
 compiles (target <code>at25040b_doc_snippets</code>) with the driver instantiated over the documented port. A change to
 the API that breaks a page breaks the build first. The README's example is a generated copy of the same file;
 <code>kokeb-docs check</code> fails when it drifts.</p>
 <h2 id="ci-workflows">CI workflows<a class="headerlink" href="#ci-workflows" title="Permanent link">&para;</a></h2>
-<p>Everything runs from <a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/62e841495f579885c7fd7a7ca090d57d4e96c4d5/.github/workflows/ci.yml"><code>ci.yml</code></a>, which calls one workflow file per check and ends in
+<p>Everything runs from <a href="https://github.com/kokeb-labs-drivers/driver-at25040b/blob/1c6ce078f20af15d133e16e69de4946bcb98baa2/.github/workflows/ci.yml"><code>ci.yml</code></a>, which calls one workflow file per check and ends in
 the <code>CI gate</code> job, the single required check (<code>CI gate / gate</code>).</p>
 <table>
 <thead>
@@ -1313,6 +1378,10 @@ the <code>CI gate</code> job, the single required check (<code>CI gate / gate</c
 <tr>
 <td>Host tests</td>
 <td>GCC, then Clang (one job), build and run every test above, then build and run <code>examples/host</code> on its own</td>
+</tr>
+<tr>
+<td>Traceability</td>
+<td>Every requirement has a test, every tag names a current requirement, and the results of the linked tests (report only, see <a href="#requirements-and-their-tests">Requirements and their tests</a>)</td>
 </tr>
 <tr>
 <td>Host quality</td>
@@ -1405,13 +1474,13 @@ there.</p>
         
         
           
-          <a href="../diagrams/" class="md-footer__link md-footer__link--next" aria-label="Next: Figures">
+          <a href="../verification/" class="md-footer__link md-footer__link--next" aria-label="Next: Verification">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Figures
+                Verification
               </div>
             </div>
             <div class="md-footer__button md-icon">

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Kokeb Labs
+// Verifies: REQ-AT25040B-021
 /**
  * @file port_without_delay.cpp
  * @brief Must NOT compile: the status polls and write cycles need the port's DelayUs().

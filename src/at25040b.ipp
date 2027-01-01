@@ -27,6 +27,7 @@ Result<void> AT25040B<Port>::EnsureInitialized() noexcept {
   return Result<void>::Success();
 }
 
+// Implements: REQ-AT25040B-004
 template <SpiPort Port>
 Result<void> AT25040B<Port>::initialize() noexcept {
   if (Validate(config_) != Error::Ok) {
@@ -63,6 +64,7 @@ Result<void> AT25040B<Port>::initialize() noexcept {
   return Result<void>::Success();
 }
 
+// Implements: REQ-AT25040B-007
 template <SpiPort Port>
 Result<void> AT25040B<Port>::checkWriteEnableToggle(uint8_t idle) noexcept {
   // WREN needs WP high; WRDI does not depend on WP (section 6, "Write Enable", "Write Disable").
@@ -155,6 +157,7 @@ Result<void> AT25040B<Port>::ApplyConfig(const Config& config) noexcept {
 // Memory
 // -------------------------------------------------------------------------------------------------
 
+// Implements: REQ-AT25040B-001, REQ-AT25040B-012
 template <SpiPort Port>
 Result<void> AT25040B<Port>::Read(uint16_t address, std::span<uint8_t> out,
                                   Verify verify) noexcept {
@@ -174,6 +177,7 @@ Result<void> AT25040B<Port>::Read(uint16_t address, std::span<uint8_t> out,
   return r;
 }
 
+// Implements: REQ-AT25040B-009
 template <SpiPort Port>
 Result<void> AT25040B<Port>::readRange(uint16_t address, std::span<uint8_t> out,
                                        Verify verify) noexcept {
@@ -208,6 +212,7 @@ Result<void> AT25040B<Port>::readRange(uint16_t address, std::span<uint8_t> out,
   return Result<void>::Success();
 }
 
+// Implements: REQ-AT25040B-001
 template <SpiPort Port>
 Result<void> AT25040B<Port>::Write(uint16_t address, std::span<const uint8_t> data,
                                    Verify verify) noexcept {
@@ -223,6 +228,7 @@ Result<void> AT25040B<Port>::Write(uint16_t address, std::span<const uint8_t> da
   return Result<void>::Success();
 }
 
+// Implements: REQ-AT25040B-013
 template <SpiPort Port>
 Result<void> AT25040B<Port>::writeRange(uint16_t address, std::span<const uint8_t> data,
                                         Verify verify) noexcept {
@@ -255,6 +261,7 @@ Result<void> AT25040B<Port>::writeRange(uint16_t address, std::span<const uint8_
   });
 }
 
+// Implements: REQ-AT25040B-015
 template <SpiPort Port>
 Result<void> AT25040B<Port>::writePage(uint16_t address, std::span<const uint8_t> data,
                                        Verify verify) noexcept {
@@ -335,6 +342,7 @@ Result<BlockProtect> AT25040B<Port>::GetBlockProtection() noexcept {
   return Result<BlockProtect>::Success(detail::DecodeBlockProtect(status.value));
 }
 
+// Implements: REQ-AT25040B-019
 template <SpiPort Port>
 Result<void> AT25040B<Port>::SetBlockProtection(BlockProtect level) noexcept {
   if (!initialized_) {
@@ -356,6 +364,7 @@ Result<void> AT25040B<Port>::SetBlockProtection(BlockProtect level) noexcept {
   return Result<void>::Success();
 }
 
+// Implements: REQ-AT25040B-019
 template <SpiPort Port>
 Result<void> AT25040B<Port>::writeStatusRegister(BlockProtect level) noexcept {
   // BP1 and BP0 are non-volatile cells: WREN first, then a write cycle (section 6, "Write Status
@@ -395,6 +404,7 @@ Result<uint8_t> AT25040B<Port>::readStatusByte() noexcept {
   return Result<uint8_t>::Success(status);
 }
 
+// Implements: REQ-AT25040B-006, REQ-AT25040B-011
 template <SpiPort Port>
 Result<uint8_t> AT25040B<Port>::waitIdle(bool started) noexcept {
   // Every bit reads 1 during a write cycle, bits 7 to 4 read 0 otherwise (Table 6-3). Poll until
@@ -428,6 +438,7 @@ Result<uint8_t> AT25040B<Port>::waitIdle(bool started) noexcept {
   }
 }
 
+// Implements: REQ-AT25040B-014
 template <SpiPort Port>
 Result<void> AT25040B<Port>::enableWrite() noexcept {
   // Every WRITE and WRSR needs WREN first; the latch clears at the end of each write cycle
@@ -450,6 +461,7 @@ Result<void> AT25040B<Port>::enableWrite() noexcept {
   return Result<void>::Success();
 }
 
+// Implements: REQ-AT25040B-014
 template <SpiPort Port>
 Result<uint8_t> AT25040B<Port>::finishWriteCycle() noexcept {
   const auto status = waitIdle(true);
@@ -472,6 +484,7 @@ void AT25040B<Port>::disableWrite() noexcept {
   (void)bus_.Instruction(reg::kWrdi);
 }
 
+// Implements: REQ-AT25040B-020
 template <SpiPort Port>
 Result<void> AT25040B<Port>::releaseWriteProtect() noexcept {
   if constexpr (detail::HasGpioSet<Port>) {
@@ -482,6 +495,7 @@ Result<void> AT25040B<Port>::releaseWriteProtect() noexcept {
   return Result<void>::Success();
 }
 
+// Implements: REQ-AT25040B-020
 template <SpiPort Port>
 Result<void> AT25040B<Port>::parkWriteProtect() noexcept {
   if constexpr (detail::HasGpioSet<Port>) {
@@ -492,6 +506,7 @@ Result<void> AT25040B<Port>::parkWriteProtect() noexcept {
   return Result<void>::Success();
 }
 
+// Implements: REQ-AT25040B-017
 template <SpiPort Port>
 template <detail::WriteAccessOp Op>
 Result<void> AT25040B<Port>::withWriteAccess(Op op) noexcept {
@@ -509,6 +524,7 @@ Result<void> AT25040B<Port>::withWriteAccess(Op op) noexcept {
   return result;
 }
 
+// Implements: REQ-AT25040B-010
 template <SpiPort Port>
 bool AT25040B<Port>::inRange(uint16_t address, std::size_t length) const noexcept {
   const std::size_t size = CapacityBytes(config_.variant);

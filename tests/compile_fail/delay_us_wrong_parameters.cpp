@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Kokeb Labs
+// Verifies: REQ-AT25040B-021
 /**
  * @file delay_us_wrong_parameters.cpp
  * @brief Must NOT compile: a `DelayUs` hook with the wrong parameters is a mistake, not "no hook"

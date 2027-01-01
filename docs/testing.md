@@ -49,6 +49,25 @@ ctest --test-dir build --output-on-failure
 The model does not reproduce the chip's electrical behaviour, its real write cycle time (it uses 3 ms) or what a
 partly clocked WRITE does: see [Status and limitations](limitations.md).
 
+## Requirements and their tests
+
+**Requirements traced to host tests; not verified on hardware; not certified.**
+
+[`docs/requirements.yml`](requirements.yml) lists what the driver promises, one testable statement per entry with its
+source. Each entry is approved or proposed; the page says how many are approved. A test names the requirements it
+verifies in one comment line above it, and the code of a safety requirement names it too.
+[Verification](verification.md) is generated from the two. After a change, run the generator from a
+[ci-tools](https://github.com/kokeb-labs/ci-tools/blob/main/docs/ru-traceability.md) checkout:
+
+```bash
+python3 ../ci-tools/tools/traceability/traceability.py write
+```
+
+When a requirement changes its meaning, raise its `version`; every tag must then name the new one, so each test is
+looked at again. Results never go into the repository: the `Traceability` job reads them from the host tests of the
+same run and keeps the matrix, per compiler, in the run's `traceability` artifact. The hardware column says "not run".
+The job only reports: a finding is a warning.
+
 ## Fuzz tests
 
 Everything the driver receives comes from MISO, so MISO is what a noisy cable, an unplugged module or a broken chip
@@ -150,6 +169,7 @@ the `CI gate` job, the single required check (`CI gate / gate`).
 | Job | What it checks |
 | --- | --- |
 | Host tests | GCC, then Clang (one job), build and run every test above, then build and run `examples/host` on its own |
+| Traceability | Every requirement has a test, every tag names a current requirement, and the results of the linked tests (report only, see [Requirements and their tests](#requirements-and-their-tests)) |
 | Host quality | The gates above: complexity, coverage, sanitizers, fuzzing |
 | Cross-compile | `arm-none-eabi-g++` for Cortex-M0+, M4F and M7F with the strict flags, warnings as errors (nothing linked) |
 | C++ lint | clang-format and clang-tidy over the sources |

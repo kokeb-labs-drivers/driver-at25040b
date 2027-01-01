@@ -13,6 +13,8 @@ version bump (a minor bump before 1.0).
 
 ### Added
 
+- Requirements (`docs/requirements.yml`, all proposed) traced to host tests, with the generated
+  Verification page (`docs/verification.md`) and a report-only `Traceability` CI job.
 - Declares its hardware level in `driver.yml` (`hardware.level: H0`, host model only) and in the README badge; nothing
   in this driver is verified on a chip.
 

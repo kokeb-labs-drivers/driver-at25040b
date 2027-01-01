@@ -1,0 +1,27 @@
+---
+# Requirements traceability: docs/requirements.yml, the Verifies and Implements tags, the generated pages, and the
+# result of every linked test, read from the host tests of the same run. The artifact `traceability` holds the matrix.
+# Report only (enforce: false) until the owner has approved the requirements: a finding is a warning.
+name: Traceability
+
+on:
+  workflow_call:
+    inputs:
+      junit_artifact:
+        description: "Artifact of this run with the CTest JUnit files; empty checks the links only"
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  traceability:
+    # Pinned to the commit of kokeb-labs/ci-tools#105 until a ci-tools release has this workflow; then @v1.
+    uses: kokeb-labs/ci-tools/.github/workflows/ru-traceability.yml@474248d9c06f3105bd89f2e6051cbda168b007aa  # v1.38.0
+    permissions:
+      contents: read
+    with:
+      junit_artifact: ${{ inputs.junit_artifact }}
+      enforce: false

@@ -116,6 +116,8 @@ def date_allowed(rel: str, line: str) -> bool:
         return True
     if line.lstrip().startswith("effective_from:"):
         return True  # the language declaration's start date (driver.yml, and the example in its docs) is not history
+    if rel == "docs/requirements.yml" and line.startswith("  date: "):
+        return True  # the date the owner approved the requirements is part of the record, not history
     return rel == ".kokeb/handbook.yml" and re.search(r"expir", line, re.I) is not None
 
 

@@ -21,7 +21,8 @@ jobs:
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push' &&
       startsWith(github.event.workflow_run.head_branch, 'v')
-    uses: kokeb-labs/ci-tools/.github/workflows/ru-release-firmware.yml@v1
+    # Pinned to the commit of ci-tools v1.38.0, as driver-mcp9700: evidence_artifacts and the traceability gate.
+    uses: kokeb-labs/ci-tools/.github/workflows/ru-release-firmware.yml@474248d9c06f3105bd89f2e6051cbda168b007aa  # v1.38.0
     with:
       build_workflow: 'ci.yml'
       artifact_pattern: 'fw-.*'
@@ -29,6 +30,9 @@ jobs:
       commit: ${{ github.event.workflow_run.head_sha }}
       prerelease: ${{ contains(github.event.workflow_run.head_branch, '-') }}
       fail_on_no_artifacts: true  # the ESP32 example firmware must be in the release
+      # The reports of the tagged commit's CI run, one zip each; a missing one fails the release.
+      evidence_artifacts: >-
+        traceability host-tests-junit host-quality-reports-complexity host-quality-reports-coverage misra-report
 
   # Signed build provenance for every file in the release's SHA256SUMS. GitHub attestations need a public
   # repository, so a private one skips this job. Check a download:

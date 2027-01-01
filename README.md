@@ -369,6 +369,9 @@ M33F and ESP32, and gates coverage, complexity, sanitizers, fuzzing, clang-tidy,
 handbook](https://github.com/kokeb-labs/handbook) rules. See [Testing](docs/testing.md), which lists every gate and its
 limit.
 
+**Requirements traced to host tests; not verified on hardware; not certified.** The list of
+requirements and the tests of each one: [Verification](docs/verification.md).
+
 ## License
 
 MIT. See [LICENSE](LICENSE).

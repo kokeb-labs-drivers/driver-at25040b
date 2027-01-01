@@ -20,6 +20,9 @@ this page states only what is specific to it. A change to anything here is a bre
 
 ## Promises
 
+The testable statements behind these promises, and the tests of each one:
+[Verification](verification.md).
+
 - The constructor is `noexcept`, does no I/O and cannot fail. No call clocks the bus before `EnsureInitialized()`,
   so the driver can be constructed statically even where MISO may float.
 - `EnsureInitialized()` runs the identity check below and nothing else; it never sends WRITE or WRSR. On any failure

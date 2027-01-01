@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Kokeb Labs
+// Verifies: REQ-AT25040B-021
 /**
  * @file not_a_port.cpp
  * @brief Must NOT compile: the driver is constrained by the port concept.

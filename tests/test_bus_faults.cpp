@@ -74,6 +74,7 @@ void SweepBusFaults(const char* name, Op op) {
 
 } // namespace
 
+// Verifies: REQ-AT25040B-020
 TEST_CASE("Every transfer of every read can fail and is reported as Bus") {
   for (const Verify verify : {Verify::None, Verify::ReadBack}) {
     SweepBusFaults("Read", [verify](E& e) {
@@ -85,6 +86,7 @@ TEST_CASE("Every transfer of every read can fail and is reported as Bus") {
   SweepBusFaults("GetBlockProtection", [](E& e) { return e.GetBlockProtection().error; });
 }
 
+// Verifies: REQ-AT25040B-017, REQ-AT25040B-020
 TEST_CASE("Every transfer and pin write of every write can fail and is reported as Bus or Pin") {
   for (const Verify verify : {Verify::None, Verify::ReadBack}) {
     SweepBusFaults("Write", [verify](E& e) {
@@ -97,6 +99,7 @@ TEST_CASE("Every transfer and pin write of every write can fail and is reported 
   SweepBusFaults("Deinitialize", [](E& e) { return e.Deinitialize().error; });
 }
 
+// Verifies: REQ-AT25040B-020
 TEST_CASE("Every transfer and pin write of EnsureInitialized can fail: Bus or Pin") {
   for (const bool toggle : {true, false}) {
     at25040b::Config c{};
@@ -124,6 +127,7 @@ TEST_CASE("Every transfer and pin write of EnsureInitialized can fail: Bus or Pi
   }
 }
 
+// Verifies: REQ-AT25040B-014
 TEST_CASE("A transfer lost on its way to the chip never yields a wrong Ok from a write") {
   // Each transfer of a two-page write is lost in turn: the chip never sees it, MISO floats high.
   // Without ReadBack too: the WEN check after each cycle catches a lost WRITE.

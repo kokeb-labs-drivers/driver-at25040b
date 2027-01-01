@@ -1,0 +1,287 @@
+---
+# What this driver promises, one testable statement per entry. Written by hand; everything else is generated from it:
+# docs/verification.md and the promises of docs/contract.md (ci-tools tools/traceability, docs/testing.md).
+#
+# - Tests carry the ids: // Verifies: REQ-AT25040B-001 above a TEST_CASE; safety requirements also need
+#   // Implements: REQ-AT25040B-001 in inc/ or src/.
+# - When the meaning of an entry changes, raise its version. Every tag must then name it (REQ-AT25040B-001@2), so each
+#   test is looked at again. An id is never reused: a dropped entry stays, with status superseded.
+# - status: only the owner sets approved, together with approval.by and approval.date.
+# - safety: true when a failure can hand the caller wrong data that looks right, lose or change stored data unasked,
+#   or report a write that did not happen.
+#
+# Datasheet: Microchip (Atmel) Atmel-8707 revision F.
+schema: kokeb.requirements/1
+component: AT25040B
+approval:
+  by: null
+  date: null
+
+requirements:
+  # --- Start and stop ---
+  - id: REQ-AT25040B-001
+    version: 1
+    topic: Start and stop
+    text: >-
+      The constructor does no I/O, and before a successful `EnsureInitialized()`, and after `Deinitialize()`,
+      every call that touches the chip returns `NotInitialized` and sends nothing.
+    source: >-
+      Design decision (Kokeb Labs driver standard)
+    safety: true
+    failure: >-
+      The bus is driven, or the memory written, before the application started the chip.
+    verify: [test]
+    status: proposed
+  - id: REQ-AT25040B-002
+    version: 1
+    topic: Start and stop
+    text: >-
+      An invalid `Config` returns `InvalidArgument` with no port call, from `EnsureInitialized()` and from
+      `ApplyConfig()`, which then keeps the old one.
+    source: >-
+      Design decision (Kokeb Labs driver standard)
+    safety: false
+    verify: [test]
+    status: proposed
+  - id: REQ-AT25040B-003
+    version: 1
+    topic: Start and stop
+    text: >-
+      A failed start leaves the driver uninitialised and the next `EnsureInitialized()` starts again. After a
+      successful one it returns `Ok` with no I/O.
+    source: >-
+      Design decision (Kokeb Labs driver standard)
+    safety: false
+    verify: [test]
+    status: proposed
+  - id: REQ-AT25040B-004
+    version: 1
+    topic: Start and stop
+    text: >-
+      `EnsureInitialized()` never sends WRITE or WRSR, and leaves the write enable latch clear and WP parked.
+    source: >-
+      Atmel-8707 F, 6 (Write Enable), p. 8; design decision
+    safety: true
+    failure: >-
+      Starting the driver changes stored data or leaves the part open to a stray write.
+    verify: [test]
+    status: proposed
+  - id: REQ-AT25040B-005
+    version: 1
+    topic: Start and stop
+    text: >-
+      A write cycle that still runs at start-up (the MCU reset during a write) is waited for, up to
+      `write_timeout_us`.
+    source: >-
+      Atmel-8707 F, 6 (Tables 6-2 and 6-3), p. 8
+    safety: false
+    verify: [test]
+    status: proposed
+
+  # --- Identity check ---
+  - id: REQ-AT25040B-006
+    version: 1
+    topic: Identity check
+    text: >-
+      A MISO line that nothing drives (status 0xFF throughout) fails the start with `NoDevice`.
+    source: >-
+      Atmel-8707 F, 6 (Table 6-3), p. 8; design decision (the part has no ID register)
+    safety: true
+    failure: >-
+      A missing module is accepted.
+    verify: [test]
+    status: proposed
+  - id: REQ-AT25040B-007
+    version: 1
+    topic: Identity check
+    text: >-
+      With `check_write_enable` (the default), a start succeeds only if the write enable latch follows WREN and
+      WRDI; a stuck, echoing or noisy line, or WP held low, fails it.
+    source: >-
+      Atmel-8707 F, 6 (Write Enable; Table 6-2), p. 8
+    safety: true
+    failure: >-
+      A dead or miswired line is accepted as a memory and its level is read as data.
+    verify: [test]
+    status: proposed
+  - id: REQ-AT25040B-008
+    version: 1
+    topic: Identity check
+    text: >-
+      With `check_write_enable = false`, the start instead reads the first 8 bytes twice and returns `BusNoise` if
+      they differ. It does not detect MISO stuck low.
+    source: >-
+      Design decision (boards with WP tied low)
+    safety: false
+    verify: [test]
+    status: proposed
+
+  # --- Reading ---
+  - id: REQ-AT25040B-009
+    version: 1
+    topic: Reading
+    text: >-
+      `Read()` returns the bytes of the requested range of the selected part, with address bit 8 in the opcode
+      above 0xFF.
+    source: >-
+      Atmel-8707 F, 6 (Table 6-1; Read Sequence), pp. 8-9
+    safety: true
+    failure: >-
+      Bytes of another address are returned as the requested ones.
+    verify: [test]
+    status: proposed
+  - id: REQ-AT25040B-010
+    version: 1
+    topic: Reading
+    text: >-
+      An empty or out-of-range request, or an unknown `Verify` value, returns `InvalidArgument` and sends nothing,
+      for `Read()` and `Write()`.
+    source: >-
+      Atmel-8707 F, Description (array sizes), p. 1; design decision
+    safety: true
+    failure: >-
+      An address wraps inside the chip and other data is read or overwritten.
+    verify: [test]
+    status: proposed
+  - id: REQ-AT25040B-011
+    version: 1
+    topic: Reading
+    text: >-
+      `Read()` and `Write()` wait for a running write cycle before they access the array; an idle status counts
+      only when a second status read agrees.
+    source: >-
+      Atmel-8707 F, 6 (Table 6-3; Write Sequence), pp. 8-9
+    safety: true
+    failure: >-
+      The busy chip ignores the instruction and the caller takes floating levels as data.
+    verify: [test]
+    status: proposed
+  - id: REQ-AT25040B-012
+    version: 1
+    topic: Reading
+    text: >-
+      With `Verify::ReadBack`, `Read()` reads every chunk twice and returns `BusNoise` on a difference; a failed
+      `Read()` leaves the buffer zeroed.
+    source: >-
+      Design decision
+    safety: true
+    failure: >-
+      Corrupted or partial bytes are used as stored data.
+    verify: [test]
+    status: proposed
+
+  # --- Writing ---
+  - id: REQ-AT25040B-013
+    version: 1
+    topic: Writing
+    text: >-
+      `Write()` never sends a WRITE that crosses an 8-byte page, changes no byte outside the requested range, and
+      returns `Ok` only after the last write cycle has ended.
+    source: >-
+      Atmel-8707 F, 6 (Write Sequence), p. 9 (the address wraps in the page)
+    safety: true
+    failure: >-
+      The page wrap overwrites other bytes.
+    verify: [test]
+    status: proposed
+  - id: REQ-AT25040B-014
+    version: 1
+    topic: Writing
+    text: >-
+      A write the chip did not carry out is an error: WEN not set after WREN is `WriteProtected`, WEN still set
+      after the cycle is `WriteMismatch`.
+    source: >-
+      Atmel-8707 F, 6 (Write Enable; Write Sequence), pp. 8-9
+    safety: true
+    failure: >-
+      A write that never happened is reported as stored.
+    verify: [test]
+    status: proposed
+  - id: REQ-AT25040B-015
+    version: 1
+    topic: Writing
+    text: >-
+      With `Verify::ReadBack`, `Write()` returns `WriteMismatch` at the first page whose read-back differs and
+      sends no further page.
+    source: >-
+      Design decision
+    safety: true
+    failure: >-
+      A worn or disturbed cell is reported as written.
+    verify: [test]
+    status: proposed
+  - id: REQ-AT25040B-016
+    version: 1
+    topic: Writing
+    text: >-
+      A write cycle that does not end within `write_timeout_us` returns `Timeout`.
+    source: >-
+      Atmel-8707 F, 4.3 (write cycle time), p. 5
+    safety: false
+    verify: [test]
+    status: proposed
+
+  # --- Protection ---
+  - id: REQ-AT25040B-017
+    version: 1
+    topic: Protection
+    text: >-
+      WP is released only during a write, a protection change and the identity check, and is parked low
+      afterwards, on success and on failure; after a failed step the driver sends WRDI.
+    source: >-
+      Atmel-8707 F, 5 (WP pin), p. 6; design decision
+    safety: true
+    failure: >-
+      The part stays writable and a bus glitch changes stored data.
+    verify: [test]
+    status: proposed
+  - id: REQ-AT25040B-018
+    version: 1
+    topic: Protection
+    text: >-
+      A write that touches the block-protected part returns `BlockProtected` after status reads only: no WREN, no
+      WRITE, WP not released.
+    source: >-
+      Atmel-8707 F, 6 (Write Status Register, Table 6-4), p. 9
+    safety: false
+    verify: [test]
+    status: proposed
+  - id: REQ-AT25040B-019
+    version: 1
+    topic: Protection
+    text: >-
+      `SetBlockProtection()` is the only call that sends WRSR, only when the level differs, and returns `Ok` only
+      when BP1:BP0 read back as requested.
+    source: >-
+      Atmel-8707 F, 6 (Write Status Register, Table 6-4), p. 9
+    safety: true
+    failure: >-
+      The caller believes a region is protected when it is not, or a non-volatile setting changes unasked.
+    verify: [test]
+    status: proposed
+
+  # --- Errors and port ---
+  - id: REQ-AT25040B-020
+    version: 1
+    topic: Errors and port
+    text: >-
+      Every failed port transfer is returned as `Bus` and every failed WP pin write as `Pin`, which wins when both
+      fail. The driver never retries.
+    source: >-
+      Design decision (Kokeb Labs driver standard)
+    safety: true
+    failure: >-
+      A failed transfer is taken as a successful read or write.
+    verify: [test]
+    status: proposed
+  - id: REQ-AT25040B-021
+    version: 1
+    topic: Errors and port
+    text: >-
+      A port that lacks a required hook, or has a hook with the wrong signature or without `noexcept`, does not
+      compile. The WP and log hooks are optional.
+    source: >-
+      Design decision (Kokeb Labs driver standard)
+    safety: false
+    verify: [test]
+    status: proposed

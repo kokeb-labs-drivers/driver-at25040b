@@ -72,6 +72,18 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     uses: ./.github/workflows/ci-host-tests.yml
 
+  # Every requirement of docs/requirements.yml and the tests that verify it, with the results of the host tests above
+  # (also when they failed). A documentation-only pull request runs no tests, so there it checks the links only.
+  traceability:
+    name: Traceability
+    needs: [changes, host-tests]
+    if: ${{ !cancelled() && needs.changes.result == 'success' }}
+    uses: ./.github/workflows/ci-traceability.yml
+    permissions:
+      contents: read
+    with:
+      junit_artifact: ${{ needs.host-tests.result != 'skipped' && 'host-tests-junit' || '' }}
+
   esp32:
     name: ESP32 examples
     needs: changes
@@ -142,6 +154,7 @@ jobs:
     needs:
       - changes
       - host-tests
+      - traceability
       - quality
       - cross
       - esp32

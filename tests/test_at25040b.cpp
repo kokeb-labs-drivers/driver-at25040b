@@ -44,6 +44,7 @@ std::array<uint8_t, N> Pattern(uint8_t seed) {
 
 // --- Lifecycle ----------------------------------------------------------------------------------
 
+// Verifies: REQ-AT25040B-001
 TEST_CASE("The constructor does no I/O and every call before the start returns NotInitialized") {
   WpPort port;
   Eeprom<WpPort> e(port);
@@ -60,6 +61,7 @@ TEST_CASE("The constructor does no I/O and every call before the start returns N
   CHECK_EQ(port.state.bus_up_calls, 0);
 }
 
+// Verifies: REQ-AT25040B-003, REQ-AT25040B-004
 TEST_CASE("EnsureInitialized runs the identity check once, then returns Ok with no I/O") {
   WpPort port;
   Eeprom<WpPort> e(port);
@@ -80,6 +82,7 @@ TEST_CASE("EnsureInitialized runs the identity check once, then returns Ok with 
   CHECK_EQ(port.state.bus_up_calls, 1);
 }
 
+// Verifies: REQ-AT25040B-003
 TEST_CASE("A failed start leaves the driver uninitialised and the next call starts again") {
   MinimalPort port;
   port.state.chip.miso = Miso::FloatHigh;
@@ -93,6 +96,7 @@ TEST_CASE("A failed start leaves the driver uninitialised and the next call star
   CHECK_EQ(port.state.bus_up_calls, 2);
 }
 
+// Verifies: REQ-AT25040B-002
 TEST_CASE("An invalid Config fails the start with no I/O") {
   MinimalPort port;
   Config c{};
@@ -111,6 +115,7 @@ TEST_CASE("The port's bus bring-up failing is Bus") {
   CHECK_EQ(port.state.transfers, 0);
 }
 
+// Verifies: REQ-AT25040B-001
 TEST_CASE("Deinitialize sends WRDI, parks WP and a later start probes again") {
   WpPort port;
   Eeprom<WpPort> e(port);
@@ -122,6 +127,11 @@ TEST_CASE("Deinitialize sends WRDI, parks WP and a later start probes again") {
   CHECK(!e.IsInitialized());
   CHECK_EQ(port.state.CountOpcode(reg::kWrdi, before), 1);
   CHECK(!port.state.chip.wp_high);
+  const int stopped = port.state.transfers;
+  std::array<uint8_t, 2> buf{};
+  CHECK_EQ(e.Read(0, buf).error, Error::NotInitialized);
+  CHECK_EQ(e.Write(0, buf).error, Error::NotInitialized);
+  CHECK_EQ(port.state.transfers, stopped);
   REQUIRE(e.EnsureInitialized().ok());
   CHECK(port.state.transfers > before + 1);
 }
@@ -143,6 +153,7 @@ TEST_CASE("Deinitialize reports a failed WRDI as Bus, a failed park as Pin, unin
   CHECK_EQ(e.Deinitialize().error, Error::Pin);
 }
 
+// Verifies: REQ-AT25040B-002
 TEST_CASE("ApplyConfig stores without I/O, before and after the start, and checks the Config") {
   MinimalPort port;
   Eeprom<MinimalPort> e(port);
@@ -163,6 +174,7 @@ TEST_CASE("ApplyConfig stores without I/O, before and after the start, and check
   CHECK_EQ(port.state.transfers, before);
 }
 
+// Verifies: REQ-AT25040B-018
 TEST_CASE("Validate, CapacityBytes and ProtectedFrom follow Table 6-4") {
   CHECK_EQ(at25040b::Validate(Config{}), Error::Ok);
   Config c{};
@@ -267,6 +279,7 @@ TEST_CASE("ReadRawStatus reads RDSR once, with no wait and no check, and keeps t
 
 // --- Identity check and the bus faults a board can produce ----------------------------------
 
+// Verifies: REQ-AT25040B-006
 TEST_CASE("MISO floating high (module unplugged) is NoDevice after the write cycle timeout") {
   MinimalPort port;
   port.state.chip.miso = Miso::FloatHigh;
@@ -277,6 +290,7 @@ TEST_CASE("MISO floating high (module unplugged) is NoDevice after the write cyc
   CHECK_EQ(port.state.CountOpcode(reg::kWren), 0); // nothing but RDSR was sent
 }
 
+// Verifies: REQ-AT25040B-007
 TEST_CASE("MISO stuck low (an idle-looking 0x00) fails the write enable toggle") {
   WpPort port;
   port.state.chip.miso = Miso::StuckLow;
@@ -286,6 +300,7 @@ TEST_CASE("MISO stuck low (an idle-looking 0x00) fails the write enable toggle")
   CHECK(!port.state.chip.wp_high); // parked again
 }
 
+// Verifies: REQ-AT25040B-006
 TEST_CASE("MISO floating high from the WREN on, after two idle reads, is NoDevice") {
   WpPort port;
   port.state.lose_from = 2; // RDSR, RDSR read the idle chip; WREN and what follows float
@@ -304,6 +319,7 @@ TEST_CASE("One 0xFF after WREN is a corrupted read: BusNoise, not NoDevice") {
   CHECK_EQ(e.EnsureInitialized().error, Error::BusNoise);
 }
 
+// Verifies: REQ-AT25040B-008
 TEST_CASE("MISO stuck low passes the fallback check: the documented gap of check_write_enable") {
   MinimalPort port;
   port.state.chip.miso = Miso::StuckLow;
@@ -315,6 +331,7 @@ TEST_CASE("MISO stuck low passes the fallback check: the documented gap of check
   CHECK_EQ(port.state.CountOpcode(reg::kRead), 2);
 }
 
+// Verifies: REQ-AT25040B-007
 TEST_CASE("MOSI echoed on MISO reads status 0x05 and is DeviceIdMismatch") {
   MinimalPort port;
   port.state.chip.miso = Miso::EchoMosi;
@@ -323,6 +340,7 @@ TEST_CASE("MOSI echoed on MISO reads status 0x05 and is DeviceIdMismatch") {
   CHECK_EQ(e.GetLastStatusByte(), reg::kRdsr);
 }
 
+// Verifies: REQ-AT25040B-007
 TEST_CASE("Random noise on MISO never passes the identity check") {
   for (uint32_t seed = 1; seed < 200; ++seed) {
     WpPort port;
@@ -334,6 +352,7 @@ TEST_CASE("Random noise on MISO never passes the identity check") {
   }
 }
 
+// Verifies: REQ-AT25040B-008
 TEST_CASE("Random noise passes the fallback check only if eight bytes repeat, which they do not") {
   for (uint32_t seed = 1; seed < 100; ++seed) {
     MinimalPort port;
@@ -346,6 +365,7 @@ TEST_CASE("Random noise passes the fallback check only if eight bytes repeat, wh
   }
 }
 
+// Verifies: REQ-AT25040B-006
 TEST_CASE("HOLD strapped to CS (section 5) makes the status read 0xFF: NoDevice") {
   MinimalPort port;
   port.state.chip.hold_tied_to_cs = true;
@@ -353,6 +373,7 @@ TEST_CASE("HOLD strapped to CS (section 5) makes the status read 0xFF: NoDevice"
   CHECK_EQ(e.EnsureInitialized().error, Error::NoDevice);
 }
 
+// Verifies: REQ-AT25040B-007
 TEST_CASE("WP tied low fails the toggle; check_write_enable = false starts it read-only") {
   MinimalPort port;
   port.state.chip.wp_tied_low = true;
@@ -371,6 +392,7 @@ TEST_CASE("WP tied low fails the toggle; check_write_enable = false starts it re
   CHECK_EQ(port.state.chip.write_cycles, 0);
 }
 
+// Verifies: REQ-AT25040B-005
 TEST_CASE("A write cycle left running by an MCU reset is waited for at start-up") {
   WpPort port;
   port.state.chip.busy_us = 4000; // a cycle the previous firmware started
@@ -379,6 +401,7 @@ TEST_CASE("A write cycle left running by an MCU reset is waited for at start-up"
   CHECK(port.delayed_us >= 4000);
 }
 
+// Verifies: REQ-AT25040B-004
 TEST_CASE("The latch left set by an earlier WREN does not fail the identity check") {
   WpPort port;
   port.state.chip.wen = true;
@@ -387,6 +410,7 @@ TEST_CASE("The latch left set by an earlier WREN does not fail the identity chec
   CHECK(!port.state.chip.wen);
 }
 
+// Verifies: REQ-AT25040B-007
 TEST_CASE("A latch left set with WP held low still fails the toggle (fuzzer finding)") {
   // Found by the fuzzer (tests/fuzz/corpus/fuzz_at25040b/regress-wen-preset-wp-low): with WEN
   // already 1, "WREN then WEN = 1" passed although WP blocked the WREN. The driver now clears the
@@ -399,6 +423,7 @@ TEST_CASE("A latch left set with WP held low still fails the toggle (fuzzer find
   CHECK(!port.state.chip.wen);
 }
 
+// Verifies: REQ-AT25040B-007
 TEST_CASE("A latch left set that WRDI cannot clear fails the start") {
   WpPort port;
   port.state.chip.wen = true;
@@ -407,6 +432,7 @@ TEST_CASE("A latch left set that WRDI cannot clear fails the start") {
   CHECK_EQ(e.EnsureInitialized().error, Error::DeviceIdMismatch);
 }
 
+// Verifies: REQ-AT25040B-018
 TEST_CASE("With the whole array protected every write is refused") {
   WpPort port;
   port.state.chip.bp = 3;
@@ -431,6 +457,7 @@ TEST_CASE("A block-protected part passes the identity check with its BP bits") {
 
 // --- Reads --------------------------------------------------------------------------------------
 
+// Verifies: REQ-AT25040B-009
 TEST_CASE("Read returns the array, in chunks of kReadChunkBytes, A8 set above 0xFF") {
   MinimalPort port;
   for (std::size_t i = 0; i < 512; ++i) {
@@ -465,6 +492,7 @@ TEST_CASE("A default Read reads each chunk once") {
   CHECK_EQ(port.state.transfers - before, 3 + 5);
 }
 
+// Verifies: REQ-AT25040B-012
 TEST_CASE("Read with Verify::ReadBack reads each chunk twice") {
   MinimalPort port;
   Eeprom<MinimalPort> e(port);
@@ -477,6 +505,7 @@ TEST_CASE("Read with Verify::ReadBack reads each chunk twice") {
   CHECK_EQ(port.state.transfers - before, 4 + 2 + (2 * 3));
 }
 
+// Verifies: REQ-AT25040B-010
 TEST_CASE("Read refuses an empty or out-of-range request, with no I/O") {
   MinimalPort port;
   Config c{};
@@ -497,6 +526,7 @@ TEST_CASE("Read refuses an empty or out-of-range request, with no I/O") {
   CHECK_EQ(port.state.transfers - before, 3); // RDSR, RDSR, one READ
 }
 
+// Verifies: REQ-AT25040B-011
 TEST_CASE("One status read that looks idle during a write cycle does not start a read (fuzzer)") {
   // Found by the fuzzer (regress-idle-glitch-during-cycle): a lost RDSR read 0x00 while a cycle
   // ran, the chip ignored the READs, both copies read 0xFF, and Read() returned Ok. An idle status
@@ -515,6 +545,7 @@ TEST_CASE("One status read that looks idle during a write cycle does not start a
   CHECK(port.delayed_us >= 3000);
 }
 
+// Verifies: REQ-AT25040B-011
 TEST_CASE("A read during a write cycle waits for it") {
   MinimalPort port;
   Eeprom<MinimalPort> e(port);
@@ -525,6 +556,7 @@ TEST_CASE("A read during a write cycle waits for it") {
   CHECK(port.delayed_us >= 2000);
 }
 
+// Verifies: REQ-AT25040B-012
 TEST_CASE("With Verify::ReadBack, noise on one read of a chunk is BusNoise, the buffer zeroed") {
   MinimalPort port;
   Eeprom<MinimalPort> e(port);
@@ -574,6 +606,7 @@ TEST_CASE("After the start a status byte that is neither idle nor busy is BusNoi
 
 // --- Writes -------------------------------------------------------------------------------------
 
+// Verifies: REQ-AT25040B-013, REQ-AT25040B-017
 TEST_CASE("Write splits at page boundaries, waits each cycle and, with ReadBack, reads back") {
   WpPort port;
   Eeprom<WpPort> e(port);
@@ -597,6 +630,7 @@ TEST_CASE("Write splits at page boundaries, waits each cycle and, with ReadBack,
   CHECK(port.delayed_us >= uint64_t{4} * port.state.chip.write_cycle_us);
 }
 
+// Verifies: REQ-AT25040B-009
 TEST_CASE("A whole-array image: 512 bytes from address 0, then read back whole") {
   WpPort port;
   Eeprom<WpPort> e(port);
@@ -611,6 +645,7 @@ TEST_CASE("A whole-array image: 512 bytes from address 0, then read back whole")
   CHECK(back == image);
 }
 
+// Verifies: REQ-AT25040B-010
 TEST_CASE("Write refuses an empty or out-of-range request, with no I/O") {
   WpPort port;
   Config c{};
@@ -644,6 +679,7 @@ TEST_CASE("A default Write reads no page back") {
   CHECK(rdsr >= 2 + (2 * 3));
 }
 
+// Verifies: REQ-AT25040B-018
 TEST_CASE("A write into the protected part is refused before WREN, WP never released") {
   WpPort port;
   port.state.chip.bp = 1; // upper quarter: 0x180 to 0x1FF
@@ -658,6 +694,7 @@ TEST_CASE("A write into the protected part is refused before WREN, WP never rele
   CHECK(e.Write(0x17C, data).ok()); // ends at 0x17F: allowed
 }
 
+// Verifies: REQ-AT25040B-014
 TEST_CASE("WP that does not rise (hook ignored on the board) is WriteProtected, WP parked") {
   WpPort port;
   Eeprom<WpPort> e(port);
@@ -670,6 +707,7 @@ TEST_CASE("WP that does not rise (hook ignored on the board) is WriteProtected, 
   CHECK(!port.state.chip.wen);
 }
 
+// Verifies: REQ-AT25040B-014, REQ-AT25040B-017
 TEST_CASE("A WRITE the chip silently ignored is WriteMismatch, even without ReadBack") {
   WpPort port;
   Eeprom<WpPort> e(port);
@@ -684,6 +722,7 @@ TEST_CASE("A WRITE the chip silently ignored is WriteMismatch, even without Read
   CHECK(!port.state.chip.wp_high);
 }
 
+// Verifies: REQ-AT25040B-015
 TEST_CASE("A cell that does not take its value is WriteMismatch with Verify::ReadBack") {
   WpPort port;
   Eeprom<WpPort> e(port);
@@ -695,6 +734,7 @@ TEST_CASE("A cell that does not take its value is WriteMismatch with Verify::Rea
   CHECK_EQ(port.state.chip.write_cycles, 2);       // nothing after the failing page
 }
 
+// Verifies: REQ-AT25040B-010
 TEST_CASE("A default Write does not read the stuck cell back; an invalid Verify sends nothing") {
   WpPort port;
   Eeprom<WpPort> e(port);
@@ -713,6 +753,7 @@ TEST_CASE("A default Write does not read the stuck cell back; an invalid Verify 
   CHECK_EQ(port.state.gpio_calls, gpio);
 }
 
+// Verifies: REQ-AT25040B-016, REQ-AT25040B-017
 TEST_CASE("A write cycle that never ends is Timeout, WP parked") {
   WpPort port;
   Eeprom<WpPort> e(port);
@@ -723,6 +764,7 @@ TEST_CASE("A write cycle that never ends is Timeout, WP parked") {
   CHECK(!port.state.chip.wp_high);
 }
 
+// Verifies: REQ-AT25040B-021
 TEST_CASE("A port without the WP hook writes when the board ties WP high") {
   MinimalPort port;
   Eeprom<MinimalPort> e(port);
@@ -732,6 +774,7 @@ TEST_CASE("A port without the WP hook writes when the board ties WP high") {
   CHECK_EQ(port.state.chip.memory[0x47], data[7]);
 }
 
+// Verifies: REQ-AT25040B-020
 TEST_CASE("A failing WP hook is Pin: release refused, or park refused after a good write") {
   WpPort port;
   Eeprom<WpPort> e(port);
@@ -745,6 +788,7 @@ TEST_CASE("A failing WP hook is Pin: release refused, or park refused after a go
   CHECK_EQ(port.state.chip.memory[3], data[3]); // written, but WP could not be parked
 }
 
+// Verifies: REQ-AT25040B-020
 TEST_CASE("A failed step and a failed park together report Pin: WP may be left released") {
   WpPort port;
   Eeprom<WpPort> e(port);
@@ -756,6 +800,7 @@ TEST_CASE("A failed step and a failed park together report Pin: WP may be left r
   CHECK_EQ(port.state.chip.write_cycles, 0);
 }
 
+// Verifies: REQ-AT25040B-009
 TEST_CASE("A port that leaves rx unwritten never returns an earlier transfer's bytes") {
   // Regression: with member transfer buffers, a READ whose rx the port did not fill would hand
   // back the bytes of the previous READ (another address), and Verify::ReadBack could not see it.
@@ -774,6 +819,7 @@ TEST_CASE("A port that leaves rx unwritten never returns an earlier transfer's b
   CHECK_EQ(second[0], 0xFFU);
 }
 
+// Verifies: REQ-AT25040B-013
 TEST_CASE("Writes on the smaller parts never set A8 and stay in their array") {
   WpPort port;
   port.state.chip.variant = at25040b_test::chip::Part::At25020b;
@@ -808,6 +854,7 @@ TEST_CASE("ReadStatus decodes the status and reports a write cycle as busy") {
   CHECK_EQ(s.value.raw, 0xFF);
 }
 
+// Verifies: REQ-AT25040B-019
 TEST_CASE("SetBlockProtection writes BP1:BP0 with one write cycle and reads it back") {
   WpPort port;
   Eeprom<WpPort> e(port);
@@ -829,6 +876,7 @@ TEST_CASE("SetBlockProtection writes BP1:BP0 with one write cycle and reads it b
   CHECK_EQ(port.state.chip.bp, 0);
 }
 
+// Verifies: REQ-AT25040B-019
 TEST_CASE("SetBlockProtection refuses a value that is not a level, with no I/O") {
   WpPort port;
   Eeprom<WpPort> e(port);
@@ -839,6 +887,7 @@ TEST_CASE("SetBlockProtection refuses a value that is not a level, with no I/O")
   CHECK_EQ(port.state.transfers, before);
 }
 
+// Verifies: REQ-AT25040B-019
 TEST_CASE("SetBlockProtection with WP low is WriteProtected; a WRSR that does not take is "
           "WriteMismatch") {
   WpPort port;
@@ -856,6 +905,7 @@ TEST_CASE("SetBlockProtection with WP low is WriteProtected; a WRSR that does no
   CHECK(!port.state.chip.wp_high);
 }
 
+// Verifies: REQ-AT25040B-016
 TEST_CASE("A WRSR cycle that never ends is Timeout") {
   WpPort port;
   Eeprom<WpPort> e(port);
